@@ -1,4 +1,5 @@
 ﻿using HSMS.API.Repository;
+using HSMS.API.BO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
@@ -55,6 +56,37 @@ namespace HSMS.API.Controllers
                 var result = _feeRepository.GetFeePaymentList();
 
                 return Ok(result);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+
+        [HttpPost]
+        [Route("AddFeePayment")]
+        public IActionResult AddFeePayment([FromBody] FeePaymentBO payment)
+        {
+            if (payment == null)
+            {
+                return BadRequest("Payment details are required.");
+            }
+
+            try
+            {
+                var feePaymentId = _feeRepository.AddFeePayment(payment);
+
+                return Ok(new
+                {
+                    Success = true,
+                    FeePaymentId = feePaymentId,
+                    Message = "Fee payment saved successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
             }
             catch (Exception exception)
             {

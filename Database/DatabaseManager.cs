@@ -1,13 +1,13 @@
-﻿using Microsoft.Extensions.Configuration;
-using Npgsql;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace HSMS.API.Database
 {
     public class DatabaseManager : IDatabaseManager
     {
-        private NpgsqlConnection _connection;
-        private NpgsqlCommand _command;
+        private SqlConnection? _connection;
+        private SqlCommand? _command;
 
         public DatabaseManager(IConfiguration configuration)
         {
@@ -18,51 +18,43 @@ namespace HSMS.API.Database
 
         public void CreateParameters(int parameterCount)
         {
-            _command = new NpgsqlCommand();
-
-            if (parameterCount > 0)
-            {
-                _command.Parameters.Clear();
-            }
+            _command = new SqlCommand();
         }
-
 
         public void AddParameter(string parameterName, object? value)
         {
-            _command.Parameters.AddWithValue(
+            _command!.Parameters.AddWithValue(
                 parameterName,
                 value ?? DBNull.Value);
         }
 
-
         public void OpenConnection()
         {
-            _connection = new NpgsqlConnection(
+            _connection = new SqlConnection(
                 ConnectionHelper.ConnectionString);
 
             _connection.Open();
-
-            _command.Connection = _connection;
+            _command!.Connection = _connection;
         }
 
         public IDataReader ExecuteReader(
             CommandType commandType,
             string commandText)
         {
-            if (commandType == CommandType.StoredProcedure)
-            {
-                // PostgreSQL row-returning routines are functions.
-                // Execute the function through SELECT.
-                _command.CommandType = CommandType.Text;
-                _command.CommandText = $"SELECT * FROM {commandText}()";
-            }
-            else
-            {
-                _command.CommandType = commandType;
-                _command.CommandText = commandText;
-            }
+            _command!.CommandType = commandType;
+            _command.CommandText = commandText;
 
             return _command.ExecuteReader();
+        }
+
+        public int ExecuteNonQuery(
+            CommandType commandType,
+            string commandText)
+        {
+            _command!.CommandType = commandType;
+            _command.CommandText = commandText;
+
+            return _command.ExecuteNonQuery();
         }
 
         public void CloseConnection()
@@ -84,14 +76,5 @@ namespace HSMS.API.Database
                 _command = null;
             }
         }
-
-        public int ExecuteNonQuery(CommandType commandType, string commandText)
-        {
-            _command.CommandType = commandType;
-            _command.CommandText = commandText;
-
-            return _command.ExecuteNonQuery();
-        }
-
     }
 }

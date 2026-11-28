@@ -30,7 +30,7 @@ namespace HSMS.API.Repository
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
-                    "s_fee_structure_list"))
+                    "s_GetFeeStructureList"))
                 {
                     while (reader.Read())
                     {
@@ -83,7 +83,7 @@ namespace HSMS.API.Repository
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
-                    "s_fee_list"))
+                    "s_GetFeeList"))
                 {
                     while (reader.Read())
                     {
@@ -141,7 +141,7 @@ namespace HSMS.API.Repository
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
-                    "s_fee_payment_list"))
+                    "s_GetFeePaymentList"))
                 {
                     while (reader.Read())
                     {
@@ -183,6 +183,68 @@ namespace HSMS.API.Repository
             }
         }
 
+
+        public int AddFeePayment(FeePaymentBO payment)
+        {
+            if (!payment.FeeId.HasValue || payment.FeeId.Value <= 0)
+                throw new ArgumentException("A valid FeeId is required.");
+
+            if (!payment.StudentId.HasValue || payment.StudentId.Value <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (!payment.Amount.HasValue || payment.Amount.Value <= 0)
+                throw new ArgumentException("Payment amount must be greater than zero.");
+
+            if (!payment.PaymentDate.HasValue)
+                throw new ArgumentException("PaymentDate is required.");
+
+            if (string.IsNullOrWhiteSpace(payment.PaymentMode))
+                throw new ArgumentException("PaymentMode is required.");
+
+            try
+            {
+                manager.CreateParameters(11);
+
+                manager.AddParameter("@FeeId", payment.FeeId);
+                manager.AddParameter("@StudentId", payment.StudentId);
+                manager.AddParameter("@AdmissionNumber", payment.AdmissionNumber);
+                manager.AddParameter("@StudentName", payment.StudentName);
+                manager.AddParameter("@FeeHead", payment.FeeHead);
+                manager.AddParameter("@Amount", payment.Amount);
+                manager.AddParameter("@PaymentDate", payment.PaymentDate.Value.Date);
+                manager.AddParameter("@PaymentMode", payment.PaymentMode);
+                manager.AddParameter("@TransactionNumber", payment.TransactionNumber);
+                manager.AddParameter("@Remarks", payment.Remarks);
+                manager.AddParameter("@CreatedBy", payment.CreatedBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "s_AddFeePayment"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["FeePaymentId"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["FeePaymentId"]);
+                    }
+                }
+
+                throw new ApplicationException("Payment was not saved or the stored procedure did not return FeePaymentId.");
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception in {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
+        }
+
         // =========================================================
         // FEE RECEIPT
         // =========================================================
@@ -198,7 +260,7 @@ namespace HSMS.API.Repository
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
-                    "s_fee_receipt_list"))
+                    "s_GetFeeReceiptList"))
                 {
                     while (reader.Read())
                     {

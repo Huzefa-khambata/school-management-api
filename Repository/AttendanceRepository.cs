@@ -35,15 +35,14 @@ namespace HSMS.API.Repository
                             AdmissionNumber = reader["admissionnumber"] == DBNull.Value ? string.Empty : reader["admissionnumber"].ToString(),
                             ClassName = reader["classname"] == DBNull.Value ? string.Empty : reader["classname"].ToString(),
                             SectionName = reader["sectionname"] == DBNull.Value ? string.Empty : reader["sectionname"].ToString(),
-                            AttendanceDate = reader["attendancedate"] == DBNull.Value ? null : ((DateOnly)reader["attendancedate"]).ToDateTime(TimeOnly.MinValue),
+                            AttendanceDate = reader["attendancedate"] == DBNull.Value ? null : Convert.ToDateTime(reader["attendancedate"]),
                             AttendanceStatus = reader["attendancestatus"] == DBNull.Value ? string.Empty : reader["attendancestatus"].ToString(),
                             Remarks = reader["remarks"] == DBNull.Value ? string.Empty : reader["remarks"].ToString(),
                             TeacherId = reader["teacherid"] == DBNull.Value ? null : Convert.ToInt32(reader["teacherid"]),
                             TeacherName = reader["teachername"] == DBNull.Value ? string.Empty : reader["teachername"].ToString(),
                             CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),
                             CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]),
-                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]),
-                            LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
+                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
                             IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"])
                         };
 

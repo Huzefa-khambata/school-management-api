@@ -24,7 +24,7 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_attendance_list"))
+                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_AttendanceList"))
                 {
                     while (reader.Read())
                     {

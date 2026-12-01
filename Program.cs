@@ -77,14 +77,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// Keep local HTTP development requests on the same origin/port; avoid
-// redirecting CORS OPTIONS preflight requests to HTTPS.
+// Apply CORS before authentication so browser OPTIONS preflight requests
+// are answered directly. This local API is served over HTTP on port 5270;
+// do not redirect HTTP preflight requests to HTTPS.
 app.UseCors("ReactPolicy");
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
 
 app.UseAuthentication(); 
 app.UseAuthorization();

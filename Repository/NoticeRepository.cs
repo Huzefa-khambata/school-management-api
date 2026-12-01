@@ -24,7 +24,7 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_notice_list"))
+                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "dbo.s_NoticeList"))
                 {
                     while (reader.Read())
                     {
@@ -34,8 +34,8 @@ namespace HSMS.API.Repository
                             NoticeTitle = reader["noticetitle"] == DBNull.Value ? string.Empty : reader["noticetitle"].ToString(),
                             NoticeDescription = reader["noticedescription"] == DBNull.Value ? string.Empty : reader["noticedescription"].ToString(),
                             NoticeCategory = reader["noticecategory"] == DBNull.Value ? string.Empty : reader["noticecategory"].ToString(),
-                            PublishDate = reader["publishdate"] == DBNull.Value ? null : ((DateOnly)reader["publishdate"]).ToDateTime(TimeOnly.MinValue),
-                            ExpiryDate = reader["expirydate"] == DBNull.Value ? null : ((DateOnly)reader["expirydate"]).ToDateTime(TimeOnly.MinValue),
+                            PublishDate = reader["publishdate"] == DBNull.Value ? null : Convert.ToDateTime(reader["publishdate"]),
+                            ExpiryDate = reader["expirydate"] == DBNull.Value ? null : Convert.ToDateTime(reader["expirydate"]),
                             TargetAudience = reader["targetaudience"] == DBNull.Value ? string.Empty : reader["targetaudience"].ToString(),
                             Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString(),
                             CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),

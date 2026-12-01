@@ -64,5 +64,72 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // ATTENDANCE - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddAttendance(AttendanceBO attendance)
+        {
+            if (!attendance.StudentId.HasValue || attendance.StudentId.Value <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (!attendance.AttendanceDate.HasValue)
+                throw new ArgumentException("AttendanceDate is required.");
+
+            if (string.IsNullOrWhiteSpace(attendance.AttendanceStatus))
+                throw new ArgumentException("AttendanceStatus is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddAttendance",
+                ("@StudentId", attendance.StudentId),
+                ("@AttendanceDate", attendance.AttendanceDate?.Date),
+                ("@AttendanceStatus", attendance.AttendanceStatus),
+                ("@Remarks", attendance.Remarks),
+                ("@TeacherId", attendance.TeacherId),
+                ("@CreatedBy", attendance.CreatedBy));
+        }
+
+        public void UpdateAttendance(AttendanceBO attendance)
+        {
+            if (attendance.AttendanceId <= 0)
+                throw new ArgumentException("A valid AttendanceId is required.");
+
+            if (!attendance.StudentId.HasValue || attendance.StudentId.Value <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (!attendance.AttendanceDate.HasValue)
+                throw new ArgumentException("AttendanceDate is required.");
+
+            if (string.IsNullOrWhiteSpace(attendance.AttendanceStatus))
+                throw new ArgumentException("AttendanceStatus is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateAttendance",
+                ("@AttendanceId", attendance.AttendanceId),
+                ("@StudentId", attendance.StudentId),
+                ("@AttendanceDate", attendance.AttendanceDate?.Date),
+                ("@AttendanceStatus", attendance.AttendanceStatus),
+                ("@Remarks", attendance.Remarks),
+                ("@TeacherId", attendance.TeacherId),
+                ("@LmodBy", attendance.LmodBy));
+        }
+
+        public void DeleteAttendance(int attendanceId, int? lmodBy)
+        {
+            if (attendanceId <= 0)
+                throw new ArgumentException("A valid AttendanceId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteAttendance",
+                ("@AttendanceId", attendanceId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

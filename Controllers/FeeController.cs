@@ -109,5 +109,179 @@ namespace HSMS.API.Controllers
                 return StatusCode(500, exception.Message);
             }
         }
+
+        // =========================================================
+        // FEE STRUCTURE - ADD / EDIT / DELETE
+        // =========================================================
+
+        [HttpPost]
+        [Route("AddFeeStructure")]
+        public IActionResult AddFeeStructure([FromBody] FeeStructureBO feeStructure)
+        {
+            if (feeStructure == null)
+            {
+                return BadRequest("Fee structure details are required.");
+            }
+
+            try
+            {
+                var newId = _feeRepository.AddFeeStructure(feeStructure);
+
+                return Ok(new
+                {
+                    Success = true,
+                    FeeStructureId = newId,
+                    Message = "Fee structure saved successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpPut]
+        [Route("UpdateFeeStructure")]
+        public IActionResult UpdateFeeStructure([FromBody] FeeStructureBO feeStructure)
+        {
+            if (feeStructure == null)
+            {
+                return BadRequest("Fee structure details are required.");
+            }
+
+            try
+            {
+                _feeRepository.UpdateFeeStructure(feeStructure);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Fee structure updated successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpDelete]
+        [Route("DeleteFeeStructure/{feeStructureId:int}")]
+        public IActionResult DeleteFeeStructure(int feeStructureId, [FromQuery] int? lmodBy = null)
+        {
+            try
+            {
+                _feeRepository.DeleteFeeStructure(feeStructureId, lmodBy);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Fee structure deleted successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        // =========================================================
+        // FEE - ADD / EDIT / DELETE
+        // =========================================================
+
+        [HttpPost]
+        [Route("AddFee")]
+        public IActionResult AddFee([FromBody] FeeBO fee)
+        {
+            if (fee == null)
+            {
+                return BadRequest("Fee details are required.");
+            }
+
+            try
+            {
+                var newId = _feeRepository.AddFee(fee);
+
+                return Ok(new
+                {
+                    Success = true,
+                    FeeId = newId,
+                    Message = "Fee saved successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpPut]
+        [Route("UpdateFee")]
+        public IActionResult UpdateFee([FromBody] FeeBO fee)
+        {
+            if (fee == null)
+            {
+                return BadRequest("Fee details are required.");
+            }
+
+            try
+            {
+                _feeRepository.UpdateFee(fee);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Fee updated successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpDelete]
+        [Route("DeleteFee/{feeId:int}")]
+        public IActionResult DeleteFee(int feeId, [FromQuery] int? lmodBy = null)
+        {
+            try
+            {
+                _feeRepository.DeleteFee(feeId, lmodBy);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Fee deleted successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
     }
 }

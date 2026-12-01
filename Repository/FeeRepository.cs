@@ -299,5 +299,135 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // FEE STRUCTURE - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddFeeStructure(FeeStructureBO feeStructure)
+        {
+            if (string.IsNullOrWhiteSpace(feeStructure.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(feeStructure.FeeHead))
+                throw new ArgumentException("FeeHead is required.");
+
+            if (!feeStructure.Amount.HasValue || feeStructure.Amount.Value <= 0)
+                throw new ArgumentException("A valid Amount is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddFeeStructure",
+                ("@AcademicYear", feeStructure.AcademicYear),
+                ("@ClassName", feeStructure.ClassName),
+                ("@SectionName", feeStructure.SectionName),
+                ("@FeeHead", feeStructure.FeeHead),
+                ("@Amount", feeStructure.Amount),
+                ("@DueDate", feeStructure.DueDate?.Date),
+                ("@CreatedBy", feeStructure.CreatedBy));
+        }
+
+        public void UpdateFeeStructure(FeeStructureBO feeStructure)
+        {
+            if (feeStructure.FeeStructureId <= 0)
+                throw new ArgumentException("A valid FeeStructureId is required.");
+
+            if (string.IsNullOrWhiteSpace(feeStructure.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(feeStructure.FeeHead))
+                throw new ArgumentException("FeeHead is required.");
+
+            if (!feeStructure.Amount.HasValue || feeStructure.Amount.Value <= 0)
+                throw new ArgumentException("A valid Amount is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateFeeStructure",
+                ("@FeeStructureId", feeStructure.FeeStructureId),
+                ("@AcademicYear", feeStructure.AcademicYear),
+                ("@ClassName", feeStructure.ClassName),
+                ("@SectionName", feeStructure.SectionName),
+                ("@FeeHead", feeStructure.FeeHead),
+                ("@Amount", feeStructure.Amount),
+                ("@DueDate", feeStructure.DueDate?.Date),
+                ("@LmodBy", feeStructure.LmodBy));
+        }
+
+        public void DeleteFeeStructure(int feeStructureId, int? lmodBy)
+        {
+            if (feeStructureId <= 0)
+                throw new ArgumentException("A valid FeeStructureId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteFeeStructure",
+                ("@FeeStructureId", feeStructureId),
+                ("@LmodBy", lmodBy));
+        }
+
+        // =========================================================
+        // FEE - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddFee(FeeBO fee)
+        {
+            if (!fee.StudentId.HasValue || fee.StudentId.Value <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (!fee.TotalFee.HasValue || fee.TotalFee.Value <= 0)
+                throw new ArgumentException("A valid TotalFee is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddFee",
+                ("@StudentId", fee.StudentId),
+                ("@TotalFee", fee.TotalFee),
+                ("@LateFee", fee.LateFee),
+                ("@DueDate", fee.DueDate?.Date),
+                ("@Status", fee.Status),
+                ("@CreatedBy", fee.CreatedBy));
+        }
+
+        public void UpdateFee(FeeBO fee)
+        {
+            if (fee.FeeId <= 0)
+                throw new ArgumentException("A valid FeeId is required.");
+
+            if (!fee.StudentId.HasValue || fee.StudentId.Value <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (!fee.TotalFee.HasValue || fee.TotalFee.Value <= 0)
+                throw new ArgumentException("A valid TotalFee is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateFee",
+                ("@FeeId", fee.FeeId),
+                ("@StudentId", fee.StudentId),
+                ("@TotalFee", fee.TotalFee),
+                ("@LateFee", fee.LateFee),
+                ("@DueDate", fee.DueDate?.Date),
+                ("@Status", fee.Status),
+                ("@LmodBy", fee.LmodBy));
+        }
+
+        public void DeleteFee(int feeId, int? lmodBy)
+        {
+            if (feeId <= 0)
+                throw new ArgumentException("A valid FeeId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteFee",
+                ("@FeeId", feeId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

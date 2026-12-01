@@ -111,5 +111,37 @@ namespace HSMS.API.Repository
             }
         }
 
+        // =========================================================
+        // USER - ADD / EDIT / DELETE
+        // =========================================================
+
+        public void UpdateUser(UserBO user)
+        {
+            if (string.IsNullOrWhiteSpace(user.UserId))
+                throw new ArgumentException("A valid UserId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateUser",
+                ("@UserId", user.UserId),
+                ("@EmployeeId", user.EmployeeId),
+                ("@RoleId", user.RoleId),
+                ("@Status", user.Status),
+                ("@LmodBy", user.LmodBy));
+        }
+
+        public void DeleteUser(string userId, int? lmodBy)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new ArgumentException("A valid UserId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteUser",
+                ("@UserId", userId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

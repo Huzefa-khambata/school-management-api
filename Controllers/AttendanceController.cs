@@ -1,4 +1,5 @@
 ﻿using HSMS.API.Repository;
+using HSMS.API.BO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
@@ -23,6 +24,93 @@ namespace HSMS.API.Controllers
                 var result = _attendanceRepository.GetAttendanceList();
 
                 return Ok(result);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        // =========================================================
+        // ATTENDANCE - ADD / EDIT / DELETE
+        // =========================================================
+
+        [HttpPost]
+        [Route("AddAttendance")]
+        public IActionResult AddAttendance([FromBody] AttendanceBO attendance)
+        {
+            if (attendance == null)
+            {
+                return BadRequest("Attendance details are required.");
+            }
+
+            try
+            {
+                var newId = _attendanceRepository.AddAttendance(attendance);
+
+                return Ok(new
+                {
+                    Success = true,
+                    AttendanceId = newId,
+                    Message = "Attendance saved successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpPut]
+        [Route("UpdateAttendance")]
+        public IActionResult UpdateAttendance([FromBody] AttendanceBO attendance)
+        {
+            if (attendance == null)
+            {
+                return BadRequest("Attendance details are required.");
+            }
+
+            try
+            {
+                _attendanceRepository.UpdateAttendance(attendance);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Attendance updated successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpDelete]
+        [Route("DeleteAttendance/{attendanceId:int}")]
+        public IActionResult DeleteAttendance(int attendanceId, [FromQuery] int? lmodBy = null)
+        {
+            try
+            {
+                _attendanceRepository.DeleteAttendance(attendanceId, lmodBy);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Attendance deleted successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
             }
             catch (Exception exception)
             {

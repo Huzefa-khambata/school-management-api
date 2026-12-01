@@ -48,5 +48,61 @@ namespace HSMS.API.Controllers
             }
         }
 
+        // =========================================================
+        // USER - ADD / EDIT / DELETE
+        // =========================================================
+
+        [HttpPut]
+        [Route("UpdateUser")]
+        public IActionResult UpdateUser([FromBody] UserBO user)
+        {
+            if (user == null)
+            {
+                return BadRequest("User details are required.");
+            }
+
+            try
+            {
+                _userRepository.UpdateUser(user);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "User updated successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpDelete]
+        [Route("DeleteUser/{userId}")]
+        public IActionResult DeleteUser(string userId, [FromQuery] int? lmodBy = null)
+        {
+            try
+            {
+                _userRepository.DeleteUser(userId, lmodBy);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "User deleted successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
     }
 }

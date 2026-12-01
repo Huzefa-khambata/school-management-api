@@ -1,4 +1,5 @@
 ﻿using HSMS.API.Repository;
+using HSMS.API.BO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
@@ -23,6 +24,93 @@ namespace HSMS.API.Controllers
                 var result = _timetableRepository.GetTimetableList();
 
                 return Ok(result);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        // =========================================================
+        // TIMETABLE ENTRY - ADD / EDIT / DELETE
+        // =========================================================
+
+        [HttpPost]
+        [Route("AddTimetable")]
+        public IActionResult AddTimetable([FromBody] TimetableBO timetable)
+        {
+            if (timetable == null)
+            {
+                return BadRequest("Timetable entry details are required.");
+            }
+
+            try
+            {
+                var newId = _timetableRepository.AddTimetable(timetable);
+
+                return Ok(new
+                {
+                    Success = true,
+                    TimetableId = newId,
+                    Message = "Timetable entry saved successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpPut]
+        [Route("UpdateTimetable")]
+        public IActionResult UpdateTimetable([FromBody] TimetableBO timetable)
+        {
+            if (timetable == null)
+            {
+                return BadRequest("Timetable entry details are required.");
+            }
+
+            try
+            {
+                _timetableRepository.UpdateTimetable(timetable);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Timetable entry updated successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
+            }
+            catch (Exception exception)
+            {
+                return StatusCode(500, exception.Message);
+            }
+        }
+
+        [HttpDelete]
+        [Route("DeleteTimetable/{timetableId:int}")]
+        public IActionResult DeleteTimetable(int timetableId, [FromQuery] int? lmodBy = null)
+        {
+            try
+            {
+                _timetableRepository.DeleteTimetable(timetableId, lmodBy);
+
+                return Ok(new
+                {
+                    Success = true,
+                    Message = "Timetable entry deleted successfully."
+                });
+            }
+            catch (ArgumentException exception)
+            {
+                return BadRequest(exception.Message);
             }
             catch (Exception exception)
             {

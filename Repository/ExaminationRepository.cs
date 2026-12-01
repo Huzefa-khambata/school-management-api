@@ -63,5 +63,66 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // EXAMINATION - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddExamination(ExaminationBO examination)
+        {
+            if (string.IsNullOrWhiteSpace(examination.ExamName))
+                throw new ArgumentException("ExamName is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddExamination",
+                ("@ExamCode", examination.ExamCode),
+                ("@ExamName", examination.ExamName),
+                ("@ExamType", examination.ExamType),
+                ("@ClassName", examination.ClassName),
+                ("@StartDate", examination.StartDate?.Date),
+                ("@EndDate", examination.EndDate?.Date),
+                ("@MaxMarks", examination.MaxMarks),
+                ("@Status", examination.Status),
+                ("@CreatedBy", examination.CreatedBy));
+        }
+
+        public void UpdateExamination(ExaminationBO examination)
+        {
+            if (examination.ExaminationId <= 0)
+                throw new ArgumentException("A valid ExaminationId is required.");
+
+            if (string.IsNullOrWhiteSpace(examination.ExamName))
+                throw new ArgumentException("ExamName is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateExamination",
+                ("@ExaminationId", examination.ExaminationId),
+                ("@ExamCode", examination.ExamCode),
+                ("@ExamName", examination.ExamName),
+                ("@ExamType", examination.ExamType),
+                ("@ClassName", examination.ClassName),
+                ("@StartDate", examination.StartDate?.Date),
+                ("@EndDate", examination.EndDate?.Date),
+                ("@MaxMarks", examination.MaxMarks),
+                ("@Status", examination.Status),
+                ("@LmodBy", examination.LmodBy));
+        }
+
+        public void DeleteExamination(int examinationId, int? lmodBy)
+        {
+            if (examinationId <= 0)
+                throw new ArgumentException("A valid ExaminationId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteExamination",
+                ("@ExaminationId", examinationId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

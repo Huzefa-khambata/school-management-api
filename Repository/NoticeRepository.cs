@@ -62,5 +62,64 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // NOTICE - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddNotice(NoticeBO notice)
+        {
+            if (string.IsNullOrWhiteSpace(notice.NoticeTitle))
+                throw new ArgumentException("NoticeTitle is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddNotice",
+                ("@NoticeTitle", notice.NoticeTitle),
+                ("@NoticeDescription", notice.NoticeDescription),
+                ("@NoticeCategory", notice.NoticeCategory),
+                ("@PublishDate", notice.PublishDate?.Date),
+                ("@ExpiryDate", notice.ExpiryDate?.Date),
+                ("@TargetAudience", notice.TargetAudience),
+                ("@Status", notice.Status),
+                ("@CreatedBy", notice.CreatedBy));
+        }
+
+        public void UpdateNotice(NoticeBO notice)
+        {
+            if (notice.NoticeId <= 0)
+                throw new ArgumentException("A valid NoticeId is required.");
+
+            if (string.IsNullOrWhiteSpace(notice.NoticeTitle))
+                throw new ArgumentException("NoticeTitle is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateNotice",
+                ("@NoticeId", notice.NoticeId),
+                ("@NoticeTitle", notice.NoticeTitle),
+                ("@NoticeDescription", notice.NoticeDescription),
+                ("@NoticeCategory", notice.NoticeCategory),
+                ("@PublishDate", notice.PublishDate?.Date),
+                ("@ExpiryDate", notice.ExpiryDate?.Date),
+                ("@TargetAudience", notice.TargetAudience),
+                ("@Status", notice.Status),
+                ("@LmodBy", notice.LmodBy));
+        }
+
+        public void DeleteNotice(int noticeId, int? lmodBy)
+        {
+            if (noticeId <= 0)
+                throw new ArgumentException("A valid NoticeId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteNotice",
+                ("@NoticeId", noticeId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

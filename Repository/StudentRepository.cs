@@ -245,5 +245,144 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // STUDENT - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddStudent(StudentBO student)
+        {
+            if (string.IsNullOrWhiteSpace(student.StudentName))
+                throw new ArgumentException("StudentName is required.");
+
+            if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
+                throw new ArgumentException("AdmissionNumber is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddStudent",
+                ("@StudentName", student.StudentName),
+                ("@AdmissionNumber", student.AdmissionNumber),
+                ("@Gender", student.Gender),
+                ("@DateOfBirth", student.DateOfBirth?.Date),
+                ("@BloodGroup", student.BloodGroup),
+                ("@Nationality", student.Nationality),
+                ("@Religion", student.Religion),
+                ("@Category", student.Category),
+                ("@MotherTongue", student.MotherTongue),
+                ("@AadhaarNumber", student.AadhaarNumber),
+                ("@AdmissionDate", student.AdmissionDate?.Date),
+                ("@AcademicYear", student.AcademicYear),
+                ("@AdmissionType", student.AdmissionType),
+                ("@ClassName", student.ClassName),
+                ("@SectionName", student.SectionName),
+                ("@RollNumber", student.RollNumber),
+                ("@PreviousSchool", student.PreviousSchool),
+                ("@TransportRequired", student.TransportRequired),
+                ("@HostelRequired", student.HostelRequired),
+                ("@FatherGuardianName", student.FatherGuardianName),
+                ("@ParentContact", student.ParentContact),
+                ("@ParentEmail", student.ParentEmail),
+                ("@FatherOccupation", student.FatherOccupation),
+                ("@MotherName", student.MotherName),
+                ("@MotherContact", student.MotherContact),
+                ("@MotherOccupation", student.MotherOccupation),
+                ("@LocalGuardianName", student.LocalGuardianName),
+                ("@RelationWithStudent", student.RelationWithStudent),
+                ("@GuardianContact", student.GuardianContact),
+                ("@CurrentAddress", student.CurrentAddress),
+                ("@City", student.City),
+                ("@State", student.State),
+                ("@Pincode", student.Pincode),
+                ("@PermanentAddress", student.PermanentAddress),
+                ("@EmergencyContactName", student.EmergencyContactName),
+                ("@EmergencyContactNumber", student.EmergencyContactNumber),
+                ("@MedicalConditions", student.MedicalConditions),
+                ("@Allergies", student.Allergies),
+                ("@BirthCertificate", student.BirthCertificate),
+                ("@TransferCertificate", student.TransferCertificate),
+                ("@PreviousMarksheet", student.PreviousMarksheet),
+                ("@AadhaarCard", student.AadhaarCard),
+                ("@PassportSizePhoto", student.PassportSizePhoto),
+                ("@AddressProof", student.AddressProof),
+                ("@CreatedBy", student.CreatedBy));
+        }
+
+        public void UpdateStudent(StudentBO student)
+        {
+            if (student.StudentId <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            if (string.IsNullOrWhiteSpace(student.StudentName))
+                throw new ArgumentException("StudentName is required.");
+
+            if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
+                throw new ArgumentException("AdmissionNumber is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateStudent",
+                ("@StudentId", student.StudentId),
+                ("@StudentName", student.StudentName),
+                ("@AdmissionNumber", student.AdmissionNumber),
+                ("@Gender", student.Gender),
+                ("@DateOfBirth", student.DateOfBirth?.Date),
+                ("@BloodGroup", student.BloodGroup),
+                ("@Nationality", student.Nationality),
+                ("@Religion", student.Religion),
+                ("@Category", student.Category),
+                ("@MotherTongue", student.MotherTongue),
+                ("@AadhaarNumber", student.AadhaarNumber),
+                ("@AdmissionDate", student.AdmissionDate?.Date),
+                ("@AcademicYear", student.AcademicYear),
+                ("@AdmissionType", student.AdmissionType),
+                ("@ClassName", student.ClassName),
+                ("@SectionName", student.SectionName),
+                ("@RollNumber", student.RollNumber),
+                ("@PreviousSchool", student.PreviousSchool),
+                ("@TransportRequired", student.TransportRequired),
+                ("@HostelRequired", student.HostelRequired),
+                ("@FatherGuardianName", student.FatherGuardianName),
+                ("@ParentContact", student.ParentContact),
+                ("@ParentEmail", student.ParentEmail),
+                ("@FatherOccupation", student.FatherOccupation),
+                ("@MotherName", student.MotherName),
+                ("@MotherContact", student.MotherContact),
+                ("@MotherOccupation", student.MotherOccupation),
+                ("@LocalGuardianName", student.LocalGuardianName),
+                ("@RelationWithStudent", student.RelationWithStudent),
+                ("@GuardianContact", student.GuardianContact),
+                ("@CurrentAddress", student.CurrentAddress),
+                ("@City", student.City),
+                ("@State", student.State),
+                ("@Pincode", student.Pincode),
+                ("@PermanentAddress", student.PermanentAddress),
+                ("@EmergencyContactName", student.EmergencyContactName),
+                ("@EmergencyContactNumber", student.EmergencyContactNumber),
+                ("@MedicalConditions", student.MedicalConditions),
+                ("@Allergies", student.Allergies),
+                ("@BirthCertificate", student.BirthCertificate),
+                ("@TransferCertificate", student.TransferCertificate),
+                ("@PreviousMarksheet", student.PreviousMarksheet),
+                ("@AadhaarCard", student.AadhaarCard),
+                ("@PassportSizePhoto", student.PassportSizePhoto),
+                ("@AddressProof", student.AddressProof),
+                ("@LmodBy", student.LmodBy));
+        }
+
+        public void DeleteStudent(int studentId, int? lmodBy)
+        {
+            if (studentId <= 0)
+                throw new ArgumentException("A valid StudentId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteStudent",
+                ("@StudentId", studentId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

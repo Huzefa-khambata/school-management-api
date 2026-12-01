@@ -60,5 +60,66 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // CLASS - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddClassSection(ClassSectionBO classSection)
+        {
+            if (string.IsNullOrWhiteSpace(classSection.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(classSection.SectionName))
+                throw new ArgumentException("SectionName is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddClassSection",
+                ("@ClassCode", classSection.ClassCode),
+                ("@ClassName", classSection.ClassName),
+                ("@SectionName", classSection.SectionName),
+                ("@Strength", classSection.Strength),
+                ("@ClassTeacher", classSection.ClassTeacher),
+                ("@CreatedBy", classSection.CreatedBy));
+        }
+
+        public void UpdateClassSection(ClassSectionBO classSection)
+        {
+            if (classSection.ClassSectionId <= 0)
+                throw new ArgumentException("A valid ClassSectionId is required.");
+
+            if (string.IsNullOrWhiteSpace(classSection.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(classSection.SectionName))
+                throw new ArgumentException("SectionName is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateClassSection",
+                ("@ClassSectionId", classSection.ClassSectionId),
+                ("@ClassCode", classSection.ClassCode),
+                ("@ClassName", classSection.ClassName),
+                ("@SectionName", classSection.SectionName),
+                ("@Strength", classSection.Strength),
+                ("@ClassTeacher", classSection.ClassTeacher),
+                ("@LmodBy", classSection.LmodBy));
+        }
+
+        public void DeleteClassSection(int classSectionId, int? lmodBy)
+        {
+            if (classSectionId <= 0)
+                throw new ArgumentException("A valid ClassSectionId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteClassSection",
+                ("@ClassSectionId", classSectionId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

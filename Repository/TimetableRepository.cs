@@ -65,5 +65,86 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // TIMETABLE ENTRY - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddTimetable(TimetableBO timetable)
+        {
+            if (string.IsNullOrWhiteSpace(timetable.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(timetable.SectionName))
+                throw new ArgumentException("SectionName is required.");
+
+            if (string.IsNullOrWhiteSpace(timetable.Day))
+                throw new ArgumentException("Day is required.");
+
+            if (!timetable.Period.HasValue || timetable.Period.Value <= 0)
+                throw new ArgumentException("A valid Period is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddTimetable",
+                ("@ClassName", timetable.ClassName),
+                ("@SectionName", timetable.SectionName),
+                ("@Day", timetable.Day),
+                ("@Period", timetable.Period),
+                ("@StartTime", timetable.StartTime),
+                ("@EndTime", timetable.EndTime),
+                ("@SubjectName", timetable.SubjectName),
+                ("@TeacherId", timetable.TeacherId),
+                ("@RoomNumber", timetable.RoomNumber),
+                ("@CreatedBy", timetable.CreatedBy));
+        }
+
+        public void UpdateTimetable(TimetableBO timetable)
+        {
+            if (timetable.TimetableId <= 0)
+                throw new ArgumentException("A valid TimetableId is required.");
+
+            if (string.IsNullOrWhiteSpace(timetable.ClassName))
+                throw new ArgumentException("ClassName is required.");
+
+            if (string.IsNullOrWhiteSpace(timetable.SectionName))
+                throw new ArgumentException("SectionName is required.");
+
+            if (string.IsNullOrWhiteSpace(timetable.Day))
+                throw new ArgumentException("Day is required.");
+
+            if (!timetable.Period.HasValue || timetable.Period.Value <= 0)
+                throw new ArgumentException("A valid Period is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateTimetable",
+                ("@TimetableId", timetable.TimetableId),
+                ("@ClassName", timetable.ClassName),
+                ("@SectionName", timetable.SectionName),
+                ("@Day", timetable.Day),
+                ("@Period", timetable.Period),
+                ("@StartTime", timetable.StartTime),
+                ("@EndTime", timetable.EndTime),
+                ("@SubjectName", timetable.SubjectName),
+                ("@TeacherId", timetable.TeacherId),
+                ("@RoomNumber", timetable.RoomNumber),
+                ("@LmodBy", timetable.LmodBy));
+        }
+
+        public void DeleteTimetable(int timetableId, int? lmodBy)
+        {
+            if (timetableId <= 0)
+                throw new ArgumentException("A valid TimetableId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteTimetable",
+                ("@TimetableId", timetableId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

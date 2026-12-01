@@ -67,5 +67,74 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // TEACHER - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddTeacher(TeacherBO teacher)
+        {
+            if (string.IsNullOrWhiteSpace(teacher.TeacherName))
+                throw new ArgumentException("TeacherName is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddTeacher",
+                ("@UserId", teacher.UserId),
+                ("@Password", string.IsNullOrWhiteSpace(teacher.Password) ? null : BCrypt.Net.BCrypt.HashPassword(teacher.Password)),
+                ("@TeacherName", teacher.TeacherName),
+                ("@Mobile", teacher.Mobile),
+                ("@Email", teacher.Email),
+                ("@EmployeeId", teacher.EmployeeId),
+                ("@Qualification", teacher.Qualification),
+                ("@Department", teacher.Department),
+                ("@Status", teacher.Status),
+                ("@Subject", teacher.Subject),
+                ("@AssignedClasses", teacher.AssignedClasses),
+                ("@Experience", teacher.Experience),
+                ("@CreatedBy", teacher.CreatedBy));
+        }
+
+        public void UpdateTeacher(TeacherBO teacher)
+        {
+            if (teacher.TeacherId <= 0)
+                throw new ArgumentException("A valid TeacherId is required.");
+
+            if (string.IsNullOrWhiteSpace(teacher.TeacherName))
+                throw new ArgumentException("TeacherName is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateTeacher",
+                ("@TeacherId", teacher.TeacherId),
+                ("@UserId", teacher.UserId),
+                ("@Password", string.IsNullOrWhiteSpace(teacher.Password) ? null : BCrypt.Net.BCrypt.HashPassword(teacher.Password)),
+                ("@TeacherName", teacher.TeacherName),
+                ("@Mobile", teacher.Mobile),
+                ("@Email", teacher.Email),
+                ("@EmployeeId", teacher.EmployeeId),
+                ("@Qualification", teacher.Qualification),
+                ("@Department", teacher.Department),
+                ("@Status", teacher.Status),
+                ("@Subject", teacher.Subject),
+                ("@AssignedClasses", teacher.AssignedClasses),
+                ("@Experience", teacher.Experience),
+                ("@LmodBy", teacher.LmodBy));
+        }
+
+        public void DeleteTeacher(int teacherId, int? lmodBy)
+        {
+            if (teacherId <= 0)
+                throw new ArgumentException("A valid TeacherId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteTeacher",
+                ("@TeacherId", teacherId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

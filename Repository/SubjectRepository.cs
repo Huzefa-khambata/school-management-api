@@ -60,5 +60,60 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // =========================================================
+        // SUBJECT - ADD / EDIT / DELETE
+        // =========================================================
+
+        public int AddSubject(SubjectBO subject)
+        {
+            if (string.IsNullOrWhiteSpace(subject.SubjectName))
+                throw new ArgumentException("SubjectName is required.");
+
+            return ProcedureHelper.ExecuteInsert(
+                manager,
+                GetType().Name,
+                "s_AddSubject",
+                ("@SubjectCode", subject.SubjectCode),
+                ("@SubjectName", subject.SubjectName),
+                ("@AssignedTeacher", subject.AssignedTeacher),
+                ("@ClassName", subject.ClassName),
+                ("@SectionName", subject.SectionName),
+                ("@CreatedBy", subject.CreatedBy));
+        }
+
+        public void UpdateSubject(SubjectBO subject)
+        {
+            if (subject.SubjectId <= 0)
+                throw new ArgumentException("A valid SubjectId is required.");
+
+            if (string.IsNullOrWhiteSpace(subject.SubjectName))
+                throw new ArgumentException("SubjectName is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_UpdateSubject",
+                ("@SubjectId", subject.SubjectId),
+                ("@SubjectCode", subject.SubjectCode),
+                ("@SubjectName", subject.SubjectName),
+                ("@AssignedTeacher", subject.AssignedTeacher),
+                ("@ClassName", subject.ClassName),
+                ("@SectionName", subject.SectionName),
+                ("@LmodBy", subject.LmodBy));
+        }
+
+        public void DeleteSubject(int subjectId, int? lmodBy)
+        {
+            if (subjectId <= 0)
+                throw new ArgumentException("A valid SubjectId is required.");
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "s_DeleteSubject",
+                ("@SubjectId", subjectId),
+                ("@LmodBy", lmodBy));
+        }
     }
 }

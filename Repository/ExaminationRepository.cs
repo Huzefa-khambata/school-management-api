@@ -24,7 +24,7 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_examination_list"))
+                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "dbo.s_ExaminationList"))
                 {
                     while (reader.Read())
                     {
@@ -35,8 +35,8 @@ namespace HSMS.API.Repository
                             ExamName = reader["examname"] == DBNull.Value ? string.Empty : reader["examname"].ToString(),
                             ExamType = reader["examtype"] == DBNull.Value ? string.Empty : reader["examtype"].ToString(),
                             ClassName = reader["classname"] == DBNull.Value ? string.Empty : reader["classname"].ToString(),
-                            StartDate = reader["startdate"] == DBNull.Value ? null : ((DateOnly)reader["startdate"]).ToDateTime(TimeOnly.MinValue),
-                            EndDate = reader["enddate"] == DBNull.Value ? null : ((DateOnly)reader["enddate"]).ToDateTime(TimeOnly.MinValue),
+                            StartDate = reader["startdate"] == DBNull.Value ? null : Convert.ToDateTime(reader["startdate"]),
+                            EndDate = reader["enddate"] == DBNull.Value ? null : Convert.ToDateTime(reader["enddate"]),
                             MaxMarks = reader["maxmarks"] == DBNull.Value ? null : Convert.ToInt32(reader["maxmarks"]),
                             Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString(),
                             CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),

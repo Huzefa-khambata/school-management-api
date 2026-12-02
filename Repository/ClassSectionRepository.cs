@@ -1,4 +1,5 @@
-﻿using HSMS.API.BO;
+﻿
+using HSMS.API.BO;
 using HSMS.API.Database;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace HSMS.API.Repository
             manager = databaseManager;
         }
 
+        // GET CLASS SECTION LIST
         public List<ClassSectionBO> GetClassSectionList()
         {
             List<ClassSectionBO> list = new List<ClassSectionBO>();
@@ -24,24 +26,25 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_class_section_list"))
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_ClassManagementlist"))
                 {
                     while (reader.Read())
                     {
-                        ClassSectionBO classSection = new ClassSectionBO
-                        {
-                            ClassSectionId = reader["classsectionid"] == DBNull.Value ? 0 : Convert.ToInt32(reader["classsectionid"]),
-                            ClassCode = reader["classcode"] == DBNull.Value ? string.Empty : reader["classcode"].ToString(),
-                            ClassName = reader["classname"] == DBNull.Value ? string.Empty : reader["classname"].ToString(),
-                            SectionName = reader["sectionname"] == DBNull.Value ? string.Empty : reader["sectionname"].ToString(),
-                            Strength = reader["strength"] == DBNull.Value ? null : Convert.ToInt32(reader["strength"]),
-                            ClassTeacher = reader["classteacher"] == DBNull.Value ? string.Empty : reader["classteacher"].ToString(),
-                            CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),
-                            CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]),
-                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]),
-                            LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
-                            IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"])
-                        };
+                        ClassSectionBO classSection = new ClassSectionBO();
+
+                        classSection.ClassSectionId = reader["classsectionid"] == DBNull.Value ? 0 : Convert.ToInt32(reader["classsectionid"]);
+                        classSection.ClassCode = reader["classcode"] == DBNull.Value ? string.Empty : reader["classcode"].ToString();
+                        classSection.ClassName = reader["classname"] == DBNull.Value ? string.Empty : reader["classname"].ToString();
+                        classSection.SectionName = reader["sectionname"] == DBNull.Value ? string.Empty : reader["sectionname"].ToString();
+                        classSection.Strength = reader["strength"] == DBNull.Value ? null : Convert.ToInt32(reader["strength"]);
+                        classSection.ClassTeacher = reader["classteacher"] == DBNull.Value ? string.Empty : reader["classteacher"].ToString();
+                        classSection.CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]);
+                        classSection.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
+                        classSection.LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]);
+                        classSection.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
+                        classSection.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
                         list.Add(classSection);
                     }
@@ -52,7 +55,7 @@ namespace HSMS.API.Repository
             catch (Exception exception)
             {
                 throw new ApplicationException(
-                    $"Exception in {this.GetType().Name} - {exception.Message}",
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
                     exception);
             }
             finally
@@ -61,65 +64,90 @@ namespace HSMS.API.Repository
             }
         }
 
-        // =========================================================
-        // CLASS - ADD / EDIT / DELETE
-        // =========================================================
-
-        public int AddClassSection(ClassSectionBO classSection)
+        // EDIT CLASS SECTION
+        public int EditClassSection(
+            string oldClassName,
+            string oldSectionName,
+            ClassSectionBO classSection)
         {
-            if (string.IsNullOrWhiteSpace(classSection.ClassName))
-                throw new ArgumentException("ClassName is required.");
+            try
+            {
+                manager.CreateParameters(5);
 
-            if (string.IsNullOrWhiteSpace(classSection.SectionName))
-                throw new ArgumentException("SectionName is required.");
+                manager.AddParameter("@OldClassName", oldClassName);
+                manager.AddParameter("@OldSectionName", oldSectionName);
+                manager.AddParameter("@NewClassName", classSection.ClassName);
+                manager.AddParameter("@NewSectionName", classSection.SectionName);
+                manager.AddParameter("@LModBy", classSection.LmodBy);
 
-            return ProcedureHelper.ExecuteInsert(
-                manager,
-                GetType().Name,
-                "s_AddClassSection",
-                ("@ClassCode", classSection.ClassCode),
-                ("@ClassName", classSection.ClassName),
-                ("@SectionName", classSection.SectionName),
-                ("@Strength", classSection.Strength),
-                ("@ClassTeacher", classSection.ClassTeacher),
-                ("@CreatedBy", classSection.CreatedBy));
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_EditClassManagement"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
-        public void UpdateClassSection(ClassSectionBO classSection)
+        // DELETE CLASS SECTION
+        public int DeleteClassSection(
+            string className,
+            string sectionName,
+            int? lmodBy)
         {
-            if (classSection.ClassSectionId <= 0)
-                throw new ArgumentException("A valid ClassSectionId is required.");
+            try
+            {
+                manager.CreateParameters(3);
 
-            if (string.IsNullOrWhiteSpace(classSection.ClassName))
-                throw new ArgumentException("ClassName is required.");
+                manager.AddParameter("@ClassName", className);
+                manager.AddParameter("@SectionName", sectionName);
+                manager.AddParameter("@LModBy", lmodBy);
 
-            if (string.IsNullOrWhiteSpace(classSection.SectionName))
-                throw new ArgumentException("SectionName is required.");
+                manager.OpenConnection();
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_UpdateClassSection",
-                ("@ClassSectionId", classSection.ClassSectionId),
-                ("@ClassCode", classSection.ClassCode),
-                ("@ClassName", classSection.ClassName),
-                ("@SectionName", classSection.SectionName),
-                ("@Strength", classSection.Strength),
-                ("@ClassTeacher", classSection.ClassTeacher),
-                ("@LmodBy", classSection.LmodBy));
-        }
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_DeleteClassManagement"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
 
-        public void DeleteClassSection(int classSectionId, int? lmodBy)
-        {
-            if (classSectionId <= 0)
-                throw new ArgumentException("A valid ClassSectionId is required.");
-
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_DeleteClassSection",
-                ("@ClassSectionId", classSectionId),
-                ("@LmodBy", lmodBy));
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using HSMS.API.BO;
+﻿
+using HSMS.API.BO;
 using HSMS.API.Database;
 using System;
 using System.Collections.Generic;
@@ -15,6 +16,7 @@ namespace HSMS.API.Repository
             manager = databaseManager;
         }
 
+        // GET TEACHER LIST
         public List<TeacherBO> GetTeacherList()
         {
             List<TeacherBO> list = new List<TeacherBO>();
@@ -24,31 +26,31 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_teacher_list"))
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_GetTeacherList"))
                 {
                     while (reader.Read())
                     {
-                        TeacherBO teacher = new TeacherBO
-                        {
-                            TeacherId = reader["teacherid"] == DBNull.Value ? 0 : Convert.ToInt32(reader["teacherid"]),
-                            UserId = reader["userid"] == DBNull.Value ? string.Empty : reader["userid"].ToString(),
-                            Password = reader["password"] == DBNull.Value ? string.Empty : reader["password"].ToString(),
-                            TeacherName = reader["teachername"] == DBNull.Value ? string.Empty : reader["teachername"].ToString(),
-                            Mobile = reader["mobile"] == DBNull.Value ? string.Empty : reader["mobile"].ToString(),
-                            Email = reader["email"] == DBNull.Value ? string.Empty : reader["email"].ToString(),
-                            EmployeeId = reader["employeeid"] == DBNull.Value ? string.Empty : reader["employeeid"].ToString(),
-                            Qualification = reader["qualification"] == DBNull.Value ? string.Empty : reader["qualification"].ToString(),
-                            Department = reader["department"] == DBNull.Value ? string.Empty : reader["department"].ToString(),
-                            Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString(),
-                            Subject = reader["subject"] == DBNull.Value ? string.Empty : reader["subject"].ToString(),
-                            AssignedClasses = reader["assignedclasses"] == DBNull.Value ? string.Empty : reader["assignedclasses"].ToString(),
-                            Experience = reader["experience"] == DBNull.Value ? string.Empty : reader["experience"].ToString(),
-                            CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),
-                            CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]),
-                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]),
-                            LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
-                            IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"])
-                        };
+                        TeacherBO teacher = new TeacherBO();
+
+                        teacher.TeacherId = reader["teacherid"] == DBNull.Value ? 0 : Convert.ToInt32(reader["teacherid"]);
+                        teacher.UserId = reader["userid"] == DBNull.Value ? string.Empty : reader["userid"].ToString();
+                        teacher.TeacherName = reader["teachername"] == DBNull.Value ? string.Empty : reader["teachername"].ToString();
+                        teacher.Mobile = reader["mobile"] == DBNull.Value ? string.Empty : reader["mobile"].ToString();
+                        teacher.Email = reader["email"] == DBNull.Value ? string.Empty : reader["email"].ToString();
+                        teacher.EmployeeId = reader["employeeid"] == DBNull.Value ? string.Empty : reader["employeeid"].ToString();
+                        teacher.Qualification = reader["qualification"] == DBNull.Value ? string.Empty : reader["qualification"].ToString();
+                        teacher.Department = reader["department"] == DBNull.Value ? string.Empty : reader["department"].ToString();
+                        teacher.Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString();
+                        teacher.Subject = reader["subject"] == DBNull.Value ? string.Empty : reader["subject"].ToString();
+                        teacher.AssignedClasses = reader["assignedclasses"] == DBNull.Value ? string.Empty : reader["assignedclasses"].ToString();
+                        teacher.Experience = reader["experience"] == DBNull.Value ? string.Empty : reader["experience"].ToString();
+                        teacher.CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]);
+                        teacher.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
+                        teacher.LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]);
+                        teacher.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
+                        teacher.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
                         list.Add(teacher);
                     }
@@ -59,8 +61,7 @@ namespace HSMS.API.Repository
             catch (Exception exception)
             {
                 throw new ApplicationException(
-                    $"Exception in {this.GetType().Name} - {exception.Message}",
-                    exception);
+                    $"Exception while {this.GetType().Name} - {exception.Message}");
             }
             finally
             {
@@ -68,73 +69,144 @@ namespace HSMS.API.Repository
             }
         }
 
-        // =========================================================
-        // TEACHER - ADD / EDIT / DELETE
-        // =========================================================
-
+        // ADD TEACHER
         public int AddTeacher(TeacherBO teacher)
         {
-            if (string.IsNullOrWhiteSpace(teacher.TeacherName))
-                throw new ArgumentException("TeacherName is required.");
+            try
+            {
+                manager.CreateParameters(13);
 
-            return ProcedureHelper.ExecuteInsert(
-                manager,
-                GetType().Name,
-                "s_AddTeacher",
-                ("@UserId", teacher.UserId),
-                ("@Password", string.IsNullOrWhiteSpace(teacher.Password) ? null : BCrypt.Net.BCrypt.HashPassword(teacher.Password)),
-                ("@TeacherName", teacher.TeacherName),
-                ("@Mobile", teacher.Mobile),
-                ("@Email", teacher.Email),
-                ("@EmployeeId", teacher.EmployeeId),
-                ("@Qualification", teacher.Qualification),
-                ("@Department", teacher.Department),
-                ("@Status", teacher.Status),
-                ("@Subject", teacher.Subject),
-                ("@AssignedClasses", teacher.AssignedClasses),
-                ("@Experience", teacher.Experience),
-                ("@CreatedBy", teacher.CreatedBy));
+                manager.AddParameter("@userid", teacher.UserId);
+                manager.AddParameter("@password",
+                    string.IsNullOrWhiteSpace(teacher.Password)
+                        ? null
+                        : BCrypt.Net.BCrypt.HashPassword(teacher.Password));
+                manager.AddParameter("@teachername", teacher.TeacherName);
+                manager.AddParameter("@mobile", teacher.Mobile);
+                manager.AddParameter("@email", teacher.Email);
+                manager.AddParameter("@employeeid", teacher.EmployeeId);
+                manager.AddParameter("@qualification", teacher.Qualification);
+                manager.AddParameter("@department", teacher.Department);
+                manager.AddParameter("@status", teacher.Status);
+                manager.AddParameter("@subject", teacher.Subject);
+                manager.AddParameter("@assignedclasses", teacher.AssignedClasses);
+                manager.AddParameter("@experience", teacher.Experience);
+                manager.AddParameter("@createdby", teacher.CreatedBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_AddTeacher"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["teacherid"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["teacherid"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}");
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
-        public void UpdateTeacher(TeacherBO teacher)
+        // EDIT TEACHER
+        public int EditTeacher(TeacherBO teacher)
         {
-            if (teacher.TeacherId <= 0)
-                throw new ArgumentException("A valid TeacherId is required.");
+            try
+            {
+                manager.CreateParameters(14);
 
-            if (string.IsNullOrWhiteSpace(teacher.TeacherName))
-                throw new ArgumentException("TeacherName is required.");
+                manager.AddParameter("@teacherid", teacher.TeacherId);
+                manager.AddParameter("@userid", teacher.UserId);
+                manager.AddParameter("@password",
+                    string.IsNullOrWhiteSpace(teacher.Password)
+                        ? null
+                        : BCrypt.Net.BCrypt.HashPassword(teacher.Password));
+                manager.AddParameter("@teachername", teacher.TeacherName);
+                manager.AddParameter("@mobile", teacher.Mobile);
+                manager.AddParameter("@email", teacher.Email);
+                manager.AddParameter("@employeeid", teacher.EmployeeId);
+                manager.AddParameter("@qualification", teacher.Qualification);
+                manager.AddParameter("@department", teacher.Department);
+                manager.AddParameter("@status", teacher.Status);
+                manager.AddParameter("@subject", teacher.Subject);
+                manager.AddParameter("@assignedclasses", teacher.AssignedClasses);
+                manager.AddParameter("@experience", teacher.Experience);
+                manager.AddParameter("@lmodby", teacher.LmodBy);
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_UpdateTeacher",
-                ("@TeacherId", teacher.TeacherId),
-                ("@UserId", teacher.UserId),
-                ("@Password", string.IsNullOrWhiteSpace(teacher.Password) ? null : BCrypt.Net.BCrypt.HashPassword(teacher.Password)),
-                ("@TeacherName", teacher.TeacherName),
-                ("@Mobile", teacher.Mobile),
-                ("@Email", teacher.Email),
-                ("@EmployeeId", teacher.EmployeeId),
-                ("@Qualification", teacher.Qualification),
-                ("@Department", teacher.Department),
-                ("@Status", teacher.Status),
-                ("@Subject", teacher.Subject),
-                ("@AssignedClasses", teacher.AssignedClasses),
-                ("@Experience", teacher.Experience),
-                ("@LmodBy", teacher.LmodBy));
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_EditTeacher"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}");
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
-        public void DeleteTeacher(int teacherId, int? lmodBy)
+        // DELETE TEACHER
+        public int DeleteTeacher(int teacherId, int? lmodBy)
         {
-            if (teacherId <= 0)
-                throw new ArgumentException("A valid TeacherId is required.");
+            try
+            {
+                manager.CreateParameters(2);
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_DeleteTeacher",
-                ("@TeacherId", teacherId),
-                ("@LmodBy", lmodBy));
+                manager.AddParameter("@teacherid", teacherId);
+                manager.AddParameter("@lmodby", lmodBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_DeleteTeacher"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}");
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
     }
 }

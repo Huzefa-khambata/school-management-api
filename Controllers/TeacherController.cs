@@ -1,6 +1,8 @@
-﻿using HSMS.API.Repository;
+﻿
+using HSMS.API.Repository;
 using HSMS.API.BO;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace HSMS.API.Controllers
 {
@@ -17,105 +19,51 @@ namespace HSMS.API.Controllers
 
         [HttpGet]
         [Route("GetTeacherList")]
-        public IActionResult GetTeacherList()
+        public JsonResult GetTeacherList()
         {
-            try
-            {
-                var result = _teacherRepository.GetTeacherList();
+            var result = _teacherRepository.GetTeacherList();
 
-                return Ok(result);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            return new JsonResult(new { result = result });
         }
-
-        // =========================================================
-        // TEACHER - ADD / EDIT / DELETE
-        // =========================================================
 
         [HttpPost]
         [Route("AddTeacher")]
-        public IActionResult AddTeacher([FromBody] TeacherBO teacher)
+        public JsonResult AddTeacher(TeacherBO Data)
         {
-            if (teacher == null)
-            {
-                return BadRequest("Teacher details are required.");
-            }
+            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
 
-            try
-            {
-                var newId = _teacherRepository.AddTeacher(teacher);
+            Data.CreatedBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    TeacherId = newId,
-                    Message = "Teacher saved successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _teacherRepository.AddTeacher(Data);
+
+            return new JsonResult(new { result = result });
         }
 
         [HttpPut]
-        [Route("UpdateTeacher")]
-        public IActionResult UpdateTeacher([FromBody] TeacherBO teacher)
+        [Route("EditTeacher")]
+        public JsonResult EditTeacher(TeacherBO Data)
         {
-            if (teacher == null)
-            {
-                return BadRequest("Teacher details are required.");
-            }
+            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
 
-            try
-            {
-                _teacherRepository.UpdateTeacher(teacher);
+            Data.LmodBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Teacher updated successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _teacherRepository.EditTeacher(Data);
+
+            return new JsonResult(new { result = result });
         }
 
         [HttpDelete]
         [Route("DeleteTeacher/{teacherId:int}")]
-        public IActionResult DeleteTeacher(int teacherId, [FromQuery] int? lmodBy = null)
+        public JsonResult DeleteTeacher(int teacherId)
         {
-            try
-            {
-                _teacherRepository.DeleteTeacher(teacherId, lmodBy);
+            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Teacher deleted successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _teacherRepository.DeleteTeacher(
+                teacherId,
+                LoginID
+            );
+
+            return new JsonResult(new { result = result });
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace HSMS.API.Controllers
 {
@@ -17,105 +18,33 @@ namespace HSMS.API.Controllers
 
         [HttpGet]
         [Route("GetClassSectionList")]
-        public IActionResult GetClassSectionList()
+        public JsonResult GetClassSectionList()
         {
-            try
-            {
-                var result = _classSectionRepository.GetClassSectionList();
+            var result = _classSectionRepository.GetClassSectionList();
 
-                return Ok(result);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
-        }
-
-        // =========================================================
-        // CLASS - ADD / EDIT / DELETE
-        // =========================================================
-
-        [HttpPost]
-        [Route("AddClassSection")]
-        public IActionResult AddClassSection([FromBody] ClassSectionBO classSection)
-        {
-            if (classSection == null)
-            {
-                return BadRequest("Class details are required.");
-            }
-
-            try
-            {
-                var newId = _classSectionRepository.AddClassSection(classSection);
-
-                return Ok(new
-                {
-                    Success = true,
-                    ClassSectionId = newId,
-                    Message = "Class saved successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            return new JsonResult(new { result = result });
         }
 
         [HttpPut]
-        [Route("UpdateClassSection")]
-        public IActionResult UpdateClassSection([FromBody] ClassSectionBO classSection)
+        [Route("EditClassSection")]
+        public JsonResult EditClassSection(ClassSectionBO Data)
         {
-            if (classSection == null)
-            {
-                return BadRequest("Class details are required.");
-            }
+            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
 
-            try
-            {
-                _classSectionRepository.UpdateClassSection(classSection);
+            Data.LmodBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Class updated successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _classSectionRepository.EditClassSection(Data.ClassName, Data.SectionName, Data);
+
+            return new JsonResult(new { result = result });
         }
 
         [HttpDelete]
-        [Route("DeleteClassSection/{classSectionId:int}")]
-        public IActionResult DeleteClassSection(int classSectionId, [FromQuery] int? lmodBy = null)
+        [Route("DeleteClassSection")]
+        public JsonResult DeleteClassSection(ClassSectionBO Data)
         {
-            try
-            {
-                _classSectionRepository.DeleteClassSection(classSectionId, lmodBy);
-
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Class deleted successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            var result = _classSectionRepository.DeleteClassSection(Data.ClassName, Data.SectionName, LoginID);
+            return new JsonResult(new { result = result });
         }
     }
 }

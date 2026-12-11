@@ -1,9 +1,12 @@
 ﻿using HSMS.API.BO;
 using HSMS.API.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [ApiController]
     [Route("api/[controller]")]
     public class UserController : ControllerBase
@@ -15,94 +18,55 @@ namespace HSMS.API.Controllers
             _userRepository = userRepository;
         }
 
+        // GET USER LIST
         [HttpGet]
         [Route("GetUserList")]
-        public IActionResult GetUserList()
+        public JsonResult GetUserList()
         {
-            try
-            {
-                var result = _userRepository.GetUserList();
+            string LoginID = HttpContext.User.Identity.Name;
 
-                return Ok(result);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _userRepository.GetUserList();
+
+            return new JsonResult(new { result = result });
         }
 
-
+        // ADD USER
         [HttpPost]
         [Route("AddUser")]
-        public IActionResult AddUser([FromBody] AddUserBO user)
+        public JsonResult AddUser(AddUserBO Data)
         {
-            try
-            {
-                var result = _userRepository.AddUser(user);
+            string LoginID = HttpContext.User.Identity.Name;
+            Data.CreatedBy = LoginID;
 
-                return Ok(new { result = result });
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _userRepository.AddUser(Data);
+
+            return new JsonResult(new { result = result });
         }
 
-        // =========================================================
-        // USER - ADD / EDIT / DELETE
-        // =========================================================
-
-        [HttpPut]
+        // UPDATE USER
+        [HttpPost]
         [Route("UpdateUser")]
-        public IActionResult UpdateUser([FromBody] UserBO user)
+        public JsonResult UpdateUser(UserBO Data)
         {
-            if (user == null)
-            {
-                return BadRequest("User details are required.");
-            }
+            string LoginID = HttpContext.User.Identity.Name;
 
-            try
-            {
-                _userRepository.UpdateUser(user);
+            Data.LmodBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "User updated successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _userRepository.UpdateUser(Data);
+
+            return new JsonResult(new { result = result });
         }
 
-        [HttpDelete]
-        [Route("DeleteUser/{userId}")]
-        public IActionResult DeleteUser(string userId, [FromQuery] int? lmodBy = null)
+        // DELETE USER
+        [HttpPost]
+        [Route("DeleteUser")]
+        public JsonResult DeleteUser(UserBO Data)
         {
-            try
-            {
-                _userRepository.DeleteUser(userId, lmodBy);
+            string LoginID = HttpContext.User.Identity.Name;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "User deleted successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _userRepository.DeleteUser(Data.UserId, LoginID);
+
+            return new JsonResult(new { result = result });
         }
     }
 }

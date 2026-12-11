@@ -46,9 +46,9 @@ namespace HSMS.API.Repository
                         teacher.Subject = reader["subject"] == DBNull.Value ? string.Empty : reader["subject"].ToString();
                         teacher.AssignedClasses = reader["assignedclasses"] == DBNull.Value ? string.Empty : reader["assignedclasses"].ToString();
                         teacher.Experience = reader["experience"] == DBNull.Value ? string.Empty : reader["experience"].ToString();
-                        teacher.CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]);
+                        teacher.CreatedBy = reader["createdby"] == DBNull.Value ? string.Empty : reader["createdby"].ToString();
                         teacher.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
-                        teacher.LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]);
+                        teacher.LmodBy = reader["lmodby"] == DBNull.Value ? string.Empty : reader["lmodby"].ToString();
                         teacher.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
                         teacher.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
@@ -173,15 +173,14 @@ namespace HSMS.API.Repository
         }
 
         // DELETE TEACHER
-        public int DeleteTeacher(int teacherId, int? lmodBy)
+        public int DeleteTeacher(int teacherId, string LoginID)
         {
             try
             {
                 manager.CreateParameters(2);
 
                 manager.AddParameter("@teacherid", teacherId);
-                manager.AddParameter("@lmodby", lmodBy);
-
+                manager.AddParameter("@LmodBy", LoginID);
                 manager.OpenConnection();
 
                 using (IDataReader reader = manager.ExecuteReader(

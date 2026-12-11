@@ -1,11 +1,12 @@
-﻿
+﻿using HSMS.API.BO;
 using HSMS.API.Repository;
-using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [ApiController]
     [Route("api/[controller]")]
     public class TeacherController : ControllerBase
@@ -17,20 +18,24 @@ namespace HSMS.API.Controllers
             _teacherRepository = teacherRepository;
         }
 
+        // GET TEACHER LIST
         [HttpGet]
         [Route("GetTeacherList")]
         public JsonResult GetTeacherList()
         {
+            string LoginID = HttpContext.User.Identity.Name;
+
             var result = _teacherRepository.GetTeacherList();
 
             return new JsonResult(new { result = result });
         }
 
+        // ADD TEACHER
         [HttpPost]
         [Route("AddTeacher")]
         public JsonResult AddTeacher(TeacherBO Data)
         {
-            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            string LoginID = HttpContext.User.Identity.Name;
 
             Data.CreatedBy = LoginID;
 
@@ -39,11 +44,12 @@ namespace HSMS.API.Controllers
             return new JsonResult(new { result = result });
         }
 
+        // UPDATE TEACHER
         [HttpPut]
         [Route("EditTeacher")]
         public JsonResult EditTeacher(TeacherBO Data)
         {
-            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            string LoginID = HttpContext.User.Identity.Name;
 
             Data.LmodBy = LoginID;
 
@@ -52,11 +58,12 @@ namespace HSMS.API.Controllers
             return new JsonResult(new { result = result });
         }
 
+        // DELETE TEACHER
         [HttpDelete]
         [Route("DeleteTeacher/{teacherId:int}")]
         public JsonResult DeleteTeacher(int teacherId)
         {
-            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            string LoginID = HttpContext.User.Identity.Name;
 
             var result = _teacherRepository.DeleteTeacher(
                 teacherId,

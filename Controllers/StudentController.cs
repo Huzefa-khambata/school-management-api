@@ -1,9 +1,13 @@
-﻿using HSMS.API.Repository;
+﻿
 using HSMS.API.BO;
+using HSMS.API.Repository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [ApiController]
     [Route("api/[controller]")]
     public class StudentController : ControllerBase
@@ -15,107 +19,56 @@ namespace HSMS.API.Controllers
             _studentRepository = studentRepository;
         }
 
+        // GET STUDENT LIST
         [HttpGet]
         [Route("GetStudentList")]
-        public IActionResult GetStudentList()
+        public JsonResult GetStudentList()
         {
-            try
-            {
-                var result = _studentRepository.GetStudentList();
+            string LoginID = HttpContext.User.Identity.Name;
 
-                return Ok(result);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _studentRepository.GetStudentList();
+
+            return new JsonResult(new { result = result });
         }
 
-        // =========================================================
-        // STUDENT - ADD / EDIT / DELETE
-        // =========================================================
-
+        // ADD STUDENT
         [HttpPost]
         [Route("AddStudent")]
-        public IActionResult AddStudent([FromBody] StudentBO student)
+        public JsonResult AddStudent(StudentBO Data)
         {
-            if (student == null)
-            {
-                return BadRequest("Student details are required.");
-            }
+            string LoginID = HttpContext.User.Identity.Name;
 
-            try
-            {
-                var newId = _studentRepository.AddStudent(student);
+            Data.CreatedBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    StudentId = newId,
-                    Message = "Student saved successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            var result = _studentRepository.AddStudent(Data);
+
+            return new JsonResult(new { result = result });
         }
 
-        [HttpPut]
+        // UPDATE STUDENT
+        [HttpPost]
         [Route("UpdateStudent")]
-        public IActionResult UpdateStudent([FromBody] StudentBO student)
+        public JsonResult UpdateStudent(StudentBO Data)
         {
-            if (student == null)
-            {
-                return BadRequest("Student details are required.");
-            }
+            string LoginID = HttpContext.User.Identity.Name;
 
-            try
-            {
-                _studentRepository.UpdateStudent(student);
+            Data.LmodBy = LoginID;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Student updated successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            _studentRepository.UpdateStudent(Data);
+
+            return new JsonResult(new { result = 1 });
         }
 
-        [HttpDelete]
-        [Route("DeleteStudent/{studentId:int}")]
-        public IActionResult DeleteStudent(int studentId, [FromQuery] int? lmodBy = null)
+        // DELETE STUDENT
+        [HttpPost]
+        [Route("DeleteStudent")]
+        public JsonResult DeleteStudent(StudentBO Data)
         {
-            try
-            {
-                _studentRepository.DeleteStudent(studentId, lmodBy);
+            string LoginID = HttpContext.User.Identity.Name;
 
-                return Ok(new
-                {
-                    Success = true,
-                    Message = "Student deleted successfully."
-                });
-            }
-            catch (ArgumentException exception)
-            {
-                return BadRequest(exception.Message);
-            }
-            catch (Exception exception)
-            {
-                return StatusCode(500, exception.Message);
-            }
+            _studentRepository.DeleteStudent(Data.StudentId, LoginID);
+
+            return new JsonResult(new { result = 1 });
         }
     }
 }

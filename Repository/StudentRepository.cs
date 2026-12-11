@@ -15,6 +15,7 @@ namespace HSMS.API.Repository
             manager = databaseManager;
         }
 
+        // GET STUDENT LIST
         public List<StudentBO> GetStudentList()
         {
             List<StudentBO> list = new List<StudentBO>();
@@ -26,207 +27,62 @@ namespace HSMS.API.Repository
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
-                    "s_student_list"))
+                    "s_GetStudentList"))
                 {
                     while (reader.Read())
                     {
-                        StudentBO student = new StudentBO
-                        {
-                            StudentId = reader["studentid"] == DBNull.Value ? 0: Convert.ToInt32(reader["studentid"]),
+                        StudentBO student = new StudentBO();
 
-                            StudentName = reader["studentname"] == DBNull.Value ? string.Empty : reader["studentname"].ToString(),
-
-                            AdmissionNumber = reader["admissionnumber"] == DBNull.Value
-                                ? string.Empty
-                                : reader["admissionnumber"].ToString(),
-
-                            Gender = reader["gender"] == DBNull.Value
-                                ? string.Empty
-                                : reader["gender"].ToString(),
-
-                            DateOfBirth = reader["dateofbirth"] == DBNull.Value
-                                ? null
-    : ((DateOnly)reader["dateofbirth"]).ToDateTime(TimeOnly.MinValue),
-
-                            BloodGroup = reader["bloodgroup"] == DBNull.Value
-                                ? string.Empty
-                                : reader["bloodgroup"].ToString(),
-
-                            Nationality = reader["nationality"] == DBNull.Value
-                                ? string.Empty
-                                : reader["nationality"].ToString(),
-
-                            Religion = reader["religion"] == DBNull.Value
-                                ? string.Empty
-                                : reader["religion"].ToString(),
-
-                            Category = reader["category"] == DBNull.Value
-                                ? string.Empty
-                                : reader["category"].ToString(),
-
-                            MotherTongue = reader["mothertongue"] == DBNull.Value
-                                ? string.Empty
-                                : reader["mothertongue"].ToString(),
-
-                            AadhaarNumber = reader["aadhaarnumber"] == DBNull.Value
-                                ? string.Empty
-                                : reader["aadhaarnumber"].ToString(),
-
-                            AdmissionDate = reader["admissiondate"] == DBNull.Value
-                                ? null
-    : ((DateOnly)reader["admissiondate"]).ToDateTime(TimeOnly.MinValue),
-                            AcademicYear = reader["academicyear"] == DBNull.Value
-                                ? string.Empty
-                                : reader["academicyear"].ToString(),
-
-                            AdmissionType = reader["admissiontype"] == DBNull.Value
-                                ? string.Empty
-                                : reader["admissiontype"].ToString(),
-
-                            ClassName = reader["classname"] == DBNull.Value
-                                ? string.Empty
-                                : reader["classname"].ToString(),
-
-                            SectionName = reader["sectionname"] == DBNull.Value
-                                ? string.Empty
-                                : reader["sectionname"].ToString(),
-
-                            RollNumber = reader["rollnumber"] == DBNull.Value
-                                ? string.Empty
-                                : reader["rollnumber"].ToString(),
-
-                            PreviousSchool = reader["previousschool"] == DBNull.Value
-                                ? string.Empty
-                                : reader["previousschool"].ToString(),
-
-                            TransportRequired = reader["transportrequired"] == DBNull.Value
-                                ? string.Empty
-                                : reader["transportrequired"].ToString(),
-
-                            HostelRequired = reader["hostelrequired"] == DBNull.Value
-                                ? string.Empty
-                                : reader["hostelrequired"].ToString(),
-
-                            FatherGuardianName = reader["fatherguardianname"] == DBNull.Value
-                                ? string.Empty
-                                : reader["fatherguardianname"].ToString(),
-
-                            ParentContact = reader["parentcontact"] == DBNull.Value
-                                ? string.Empty
-                                : reader["parentcontact"].ToString(),
-
-                            ParentEmail = reader["parentemail"] == DBNull.Value
-                                ? string.Empty
-                                : reader["parentemail"].ToString(),
-
-                            FatherOccupation = reader["fatheroccupation"] == DBNull.Value
-                                ? string.Empty
-                                : reader["fatheroccupation"].ToString(),
-
-                            MotherName = reader["mothername"] == DBNull.Value
-                                ? string.Empty
-                                : reader["mothername"].ToString(),
-
-                            MotherContact = reader["mothercontact"] == DBNull.Value
-                                ? string.Empty
-                                : reader["mothercontact"].ToString(),
-
-                            MotherOccupation = reader["motheroccupation"] == DBNull.Value
-                                ? string.Empty
-                                : reader["motheroccupation"].ToString(),
-
-                            LocalGuardianName = reader["localguardianname"] == DBNull.Value
-                                ? string.Empty
-                                : reader["localguardianname"].ToString(),
-
-                            RelationWithStudent = reader["relationwithstudent"] == DBNull.Value
-                                ? string.Empty
-                                : reader["relationwithstudent"].ToString(),
-
-                            GuardianContact = reader["guardiancontact"] == DBNull.Value
-                                ? string.Empty
-                                : reader["guardiancontact"].ToString(),
-
-                            CurrentAddress = reader["currentaddress"] == DBNull.Value
-                                ? string.Empty
-                                : reader["currentaddress"].ToString(),
-
-                            City = reader["city"] == DBNull.Value
-                                ? string.Empty
-                                : reader["city"].ToString(),
-
-                            State = reader["state"] == DBNull.Value
-                                ? string.Empty
-                                : reader["state"].ToString(),
-
-                            Pincode = reader["pincode"] == DBNull.Value
-                                ? string.Empty
-                                : reader["pincode"].ToString(),
-
-                            PermanentAddress = reader["permanentaddress"] == DBNull.Value
-                                ? string.Empty
-                                : reader["permanentaddress"].ToString(),
-
-                            EmergencyContactName = reader["emergencycontactname"] == DBNull.Value
-                                ? string.Empty
-                                : reader["emergencycontactname"].ToString(),
-
-                            EmergencyContactNumber = reader["emergencycontactnumber"] == DBNull.Value
-                                ? string.Empty
-                                : reader["emergencycontactnumber"].ToString(),
-
-                            MedicalConditions = reader["medicalconditions"] == DBNull.Value
-                                ? string.Empty
-                                : reader["medicalconditions"].ToString(),
-
-                            Allergies = reader["allergies"] == DBNull.Value
-                                ? string.Empty
-                                : reader["allergies"].ToString(),
-
-                            BirthCertificate = reader["birthcertificate"] == DBNull.Value
-                                ? string.Empty
-                                : reader["birthcertificate"].ToString(),
-
-                            TransferCertificate = reader["transfercertificate"] == DBNull.Value
-                                ? string.Empty
-                                : reader["transfercertificate"].ToString(),
-
-                            PreviousMarksheet = reader["previousmarksheet"] == DBNull.Value
-                                ? string.Empty
-                                : reader["previousmarksheet"].ToString(),
-
-                            AadhaarCard = reader["aadhaarcard"] == DBNull.Value
-                                ? string.Empty
-                                : reader["aadhaarcard"].ToString(),
-
-                            PassportSizePhoto = reader["passportsizephoto"] == DBNull.Value
-                                ? string.Empty
-                                : reader["passportsizephoto"].ToString(),
-
-                            AddressProof = reader["addressproof"] == DBNull.Value
-                                ? string.Empty
-                                : reader["addressproof"].ToString(),
-
-                            CreatedBy = reader["createdby"] == DBNull.Value
-                                ? null
-                                : Convert.ToInt32(reader["createdby"]),
-
-                            CreatedOn = reader["createdon"] == DBNull.Value
-                                ? null
-                                : Convert.ToDateTime(reader["createdon"]),
-
-                            LmodBy = reader["lmodby"] == DBNull.Value
-                                ? null
-                                : Convert.ToInt32(reader["lmodby"]),
-
-                            LmodOn = reader["lmodon"] == DBNull.Value
-                                ? null
-                                : Convert.ToDateTime(reader["lmodon"]),
-
-                            IsActive = reader["isactive"] == DBNull.Value
-                                ? null
-                                : Convert.ToInt32(reader["isactive"])
-                        };
+                        student.StudentId = reader["studentid"] == DBNull.Value ? 0 : Convert.ToInt32(reader["studentid"]);
+                        student.StudentName = reader["studentname"] == DBNull.Value ? string.Empty : reader["studentname"].ToString();
+                        student.AdmissionNumber = reader["admissionnumber"] == DBNull.Value ? string.Empty : reader["admissionnumber"].ToString();
+                        student.Gender = reader["gender"] == DBNull.Value ? string.Empty : reader["gender"].ToString();
+                        student.DateOfBirth = reader["dateofbirth"] == DBNull.Value ? null : Convert.ToDateTime(reader["dateofbirth"]);
+                        student.BloodGroup = reader["bloodgroup"] == DBNull.Value ? string.Empty : reader["bloodgroup"].ToString();
+                        student.Nationality = reader["nationality"] == DBNull.Value ? string.Empty : reader["nationality"].ToString();
+                        student.Religion = reader["religion"] == DBNull.Value ? string.Empty : reader["religion"].ToString();
+                        student.Category = reader["category"] == DBNull.Value ? string.Empty : reader["category"].ToString();
+                        student.MotherTongue = reader["mothertongue"] == DBNull.Value ? string.Empty : reader["mothertongue"].ToString();
+                        student.AadhaarNumber = reader["aadhaarnumber"] == DBNull.Value ? string.Empty : reader["aadhaarnumber"].ToString();
+                        student.AdmissionDate = reader["admissiondate"] == DBNull.Value ? null : Convert.ToDateTime(reader["admissiondate"]);
+                        student.AcademicYear = reader["academicyear"] == DBNull.Value ? string.Empty : reader["academicyear"].ToString();
+                        student.AdmissionType = reader["admissiontype"] == DBNull.Value ? string.Empty : reader["admissiontype"].ToString();
+                        student.ClassName = reader["classname"] == DBNull.Value ? string.Empty : reader["classname"].ToString();
+                        student.SectionName = reader["sectionname"] == DBNull.Value ? string.Empty : reader["sectionname"].ToString();
+                        student.RollNumber = reader["rollnumber"] == DBNull.Value ? string.Empty : reader["rollnumber"].ToString();
+                        student.PreviousSchool = reader["previousschool"] == DBNull.Value ? string.Empty : reader["previousschool"].ToString();
+                        student.TransportRequired = reader["transportrequired"] == DBNull.Value ? string.Empty : reader["transportrequired"].ToString();
+                        student.HostelRequired = reader["hostelrequired"] == DBNull.Value ? string.Empty : reader["hostelrequired"].ToString();
+                        student.FatherGuardianName = reader["fatherguardianname"] == DBNull.Value ? string.Empty : reader["fatherguardianname"].ToString();
+                        student.ParentContact = reader["parentcontact"] == DBNull.Value ? string.Empty : reader["parentcontact"].ToString();
+                        student.ParentEmail = reader["parentemail"] == DBNull.Value ? string.Empty : reader["parentemail"].ToString();
+                        student.FatherOccupation = reader["fatheroccupation"] == DBNull.Value ? string.Empty : reader["fatheroccupation"].ToString();
+                        student.MotherName = reader["mothername"] == DBNull.Value ? string.Empty : reader["mothername"].ToString();
+                        student.MotherContact = reader["mothercontact"] == DBNull.Value ? string.Empty : reader["mothercontact"].ToString();
+                        student.MotherOccupation = reader["motheroccupation"] == DBNull.Value ? string.Empty : reader["motheroccupation"].ToString();
+                        student.LocalGuardianName = reader["localguardianname"] == DBNull.Value ? string.Empty : reader["localguardianname"].ToString();
+                        student.RelationWithStudent = reader["relationwithstudent"] == DBNull.Value ? string.Empty : reader["relationwithstudent"].ToString();
+                        student.GuardianContact = reader["guardiancontact"] == DBNull.Value ? string.Empty : reader["guardiancontact"].ToString();
+                        student.CurrentAddress = reader["currentaddress"] == DBNull.Value ? string.Empty : reader["currentaddress"].ToString();
+                        student.City = reader["city"] == DBNull.Value ? string.Empty : reader["city"].ToString();
+                        student.State = reader["state"] == DBNull.Value ? string.Empty : reader["state"].ToString();
+                        student.Pincode = reader["pincode"] == DBNull.Value ? string.Empty : reader["pincode"].ToString();
+                        student.PermanentAddress = reader["permanentaddress"] == DBNull.Value ? string.Empty : reader["permanentaddress"].ToString();
+                        student.EmergencyContactName = reader["emergencycontactname"] == DBNull.Value ? string.Empty : reader["emergencycontactname"].ToString();
+                        student.EmergencyContactNumber = reader["emergencycontactnumber"] == DBNull.Value ? string.Empty : reader["emergencycontactnumber"].ToString();
+                        student.MedicalConditions = reader["medicalconditions"] == DBNull.Value ? string.Empty : reader["medicalconditions"].ToString();
+                        student.Allergies = reader["allergies"] == DBNull.Value ? string.Empty : reader["allergies"].ToString();
+                        student.BirthCertificate = reader["birthcertificate"] == DBNull.Value ? string.Empty : reader["birthcertificate"].ToString();
+                        student.TransferCertificate = reader["transfercertificate"] == DBNull.Value ? string.Empty : reader["transfercertificate"].ToString();
+                        student.PreviousMarksheet = reader["previousmarksheet"] == DBNull.Value ? string.Empty : reader["previousmarksheet"].ToString();
+                        student.AadhaarCard = reader["aadhaarcard"] == DBNull.Value ? string.Empty : reader["aadhaarcard"].ToString();
+                        student.PassportSizePhoto = reader["passportsizephoto"] == DBNull.Value ? string.Empty : reader["passportsizephoto"].ToString();
+                        student.AddressProof = reader["addressproof"] == DBNull.Value ? string.Empty : reader["addressproof"].ToString();
+                        student.CreatedBy = reader["createdby"] == DBNull.Value ? null : reader["createdby"].ToString();
+                        student.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
+                        student.LmodBy = reader["lmodby"] == DBNull.Value ? null : reader["lmodby"].ToString();
+                        student.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
+                        student.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
                         list.Add(student);
                     }
@@ -237,7 +93,7 @@ namespace HSMS.API.Repository
             catch (Exception exception)
             {
                 throw new ApplicationException(
-                    $"Exception in {this.GetType().Name} - {exception.Message}",
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
                     exception);
             }
             finally
@@ -246,143 +102,218 @@ namespace HSMS.API.Repository
             }
         }
 
-        // =========================================================
-        // STUDENT - ADD / EDIT / DELETE
-        // =========================================================
-
+        // ADD STUDENT
         public int AddStudent(StudentBO student)
         {
-            if (string.IsNullOrWhiteSpace(student.StudentName))
-                throw new ArgumentException("StudentName is required.");
+            try
+            {
+                if (string.IsNullOrWhiteSpace(student.StudentName))
+                    throw new ArgumentException("StudentName is required.");
 
-            if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
-                throw new ArgumentException("AdmissionNumber is required.");
+                if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
+                    throw new ArgumentException("AdmissionNumber is required.");
 
-            return ProcedureHelper.ExecuteInsert(
-                manager,
-                GetType().Name,
-                "s_AddStudent",
-                ("@StudentName", student.StudentName),
-                ("@AdmissionNumber", student.AdmissionNumber),
-                ("@Gender", student.Gender),
-                ("@DateOfBirth", student.DateOfBirth?.Date),
-                ("@BloodGroup", student.BloodGroup),
-                ("@Nationality", student.Nationality),
-                ("@Religion", student.Religion),
-                ("@Category", student.Category),
-                ("@MotherTongue", student.MotherTongue),
-                ("@AadhaarNumber", student.AadhaarNumber),
-                ("@AdmissionDate", student.AdmissionDate?.Date),
-                ("@AcademicYear", student.AcademicYear),
-                ("@AdmissionType", student.AdmissionType),
-                ("@ClassName", student.ClassName),
-                ("@SectionName", student.SectionName),
-                ("@RollNumber", student.RollNumber),
-                ("@PreviousSchool", student.PreviousSchool),
-                ("@TransportRequired", student.TransportRequired),
-                ("@HostelRequired", student.HostelRequired),
-                ("@FatherGuardianName", student.FatherGuardianName),
-                ("@ParentContact", student.ParentContact),
-                ("@ParentEmail", student.ParentEmail),
-                ("@FatherOccupation", student.FatherOccupation),
-                ("@MotherName", student.MotherName),
-                ("@MotherContact", student.MotherContact),
-                ("@MotherOccupation", student.MotherOccupation),
-                ("@LocalGuardianName", student.LocalGuardianName),
-                ("@RelationWithStudent", student.RelationWithStudent),
-                ("@GuardianContact", student.GuardianContact),
-                ("@CurrentAddress", student.CurrentAddress),
-                ("@City", student.City),
-                ("@State", student.State),
-                ("@Pincode", student.Pincode),
-                ("@PermanentAddress", student.PermanentAddress),
-                ("@EmergencyContactName", student.EmergencyContactName),
-                ("@EmergencyContactNumber", student.EmergencyContactNumber),
-                ("@MedicalConditions", student.MedicalConditions),
-                ("@Allergies", student.Allergies),
-                ("@BirthCertificate", student.BirthCertificate),
-                ("@TransferCertificate", student.TransferCertificate),
-                ("@PreviousMarksheet", student.PreviousMarksheet),
-                ("@AadhaarCard", student.AadhaarCard),
-                ("@PassportSizePhoto", student.PassportSizePhoto),
-                ("@AddressProof", student.AddressProof),
-                ("@CreatedBy", student.CreatedBy));
+                manager.CreateParameters(45);
+
+                manager.AddParameter("@StudentName", student.StudentName);
+                manager.AddParameter("@AdmissionNumber", student.AdmissionNumber);
+                manager.AddParameter("@Gender", student.Gender);
+                manager.AddParameter("@DateOfBirth", student.DateOfBirth?.Date);
+                manager.AddParameter("@BloodGroup", student.BloodGroup);
+                manager.AddParameter("@Nationality", student.Nationality);
+                manager.AddParameter("@Religion", student.Religion);
+                manager.AddParameter("@Category", student.Category);
+                manager.AddParameter("@MotherTongue", student.MotherTongue);
+                manager.AddParameter("@AadhaarNumber", student.AadhaarNumber);
+                manager.AddParameter("@AdmissionDate", student.AdmissionDate?.Date);
+                manager.AddParameter("@AcademicYear", student.AcademicYear);
+                manager.AddParameter("@AdmissionType", student.AdmissionType);
+                manager.AddParameter("@ClassName", student.ClassName);
+                manager.AddParameter("@SectionName", student.SectionName);
+                manager.AddParameter("@RollNumber", student.RollNumber);
+                manager.AddParameter("@PreviousSchool", student.PreviousSchool);
+                manager.AddParameter("@TransportRequired", student.TransportRequired);
+                manager.AddParameter("@HostelRequired", student.HostelRequired);
+                manager.AddParameter("@FatherGuardianName", student.FatherGuardianName);
+                manager.AddParameter("@ParentContact", student.ParentContact);
+                manager.AddParameter("@ParentEmail", student.ParentEmail);
+                manager.AddParameter("@FatherOccupation", student.FatherOccupation);
+                manager.AddParameter("@MotherName", student.MotherName);
+                manager.AddParameter("@MotherContact", student.MotherContact);
+                manager.AddParameter("@MotherOccupation", student.MotherOccupation);
+                manager.AddParameter("@LocalGuardianName", student.LocalGuardianName);
+                manager.AddParameter("@RelationWithStudent", student.RelationWithStudent);
+                manager.AddParameter("@GuardianContact", student.GuardianContact);
+                manager.AddParameter("@CurrentAddress", student.CurrentAddress);
+                manager.AddParameter("@City", student.City);
+                manager.AddParameter("@State", student.State);
+                manager.AddParameter("@Pincode", student.Pincode);
+                manager.AddParameter("@PermanentAddress", student.PermanentAddress);
+                manager.AddParameter("@EmergencyContactName", student.EmergencyContactName);
+                manager.AddParameter("@EmergencyContactNumber", student.EmergencyContactNumber);
+                manager.AddParameter("@MedicalConditions", student.MedicalConditions);
+                manager.AddParameter("@Allergies", student.Allergies);
+                manager.AddParameter("@BirthCertificate", student.BirthCertificate);
+                manager.AddParameter("@TransferCertificate", student.TransferCertificate);
+                manager.AddParameter("@PreviousMarksheet", student.PreviousMarksheet);
+                manager.AddParameter("@AadhaarCard", student.AadhaarCard);
+                manager.AddParameter("@PassportSizePhoto", student.PassportSizePhoto);
+                manager.AddParameter("@AddressProof", student.AddressProof);
+                manager.AddParameter("@LoginID", student.CreatedBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "s_AddStudent"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
+        // UPDATE STUDENT
         public void UpdateStudent(StudentBO student)
         {
-            if (student.StudentId <= 0)
-                throw new ArgumentException("A valid StudentId is required.");
+            try
+            {
+                if (student.StudentId <= 0)
+                    throw new ArgumentException("A valid StudentId is required.");
 
-            if (string.IsNullOrWhiteSpace(student.StudentName))
-                throw new ArgumentException("StudentName is required.");
+                if (string.IsNullOrWhiteSpace(student.StudentName))
+                    throw new ArgumentException("StudentName is required.");
 
-            if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
-                throw new ArgumentException("AdmissionNumber is required.");
+                if (string.IsNullOrWhiteSpace(student.AdmissionNumber))
+                    throw new ArgumentException("AdmissionNumber is required.");
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_UpdateStudent",
-                ("@StudentId", student.StudentId),
-                ("@StudentName", student.StudentName),
-                ("@AdmissionNumber", student.AdmissionNumber),
-                ("@Gender", student.Gender),
-                ("@DateOfBirth", student.DateOfBirth?.Date),
-                ("@BloodGroup", student.BloodGroup),
-                ("@Nationality", student.Nationality),
-                ("@Religion", student.Religion),
-                ("@Category", student.Category),
-                ("@MotherTongue", student.MotherTongue),
-                ("@AadhaarNumber", student.AadhaarNumber),
-                ("@AdmissionDate", student.AdmissionDate?.Date),
-                ("@AcademicYear", student.AcademicYear),
-                ("@AdmissionType", student.AdmissionType),
-                ("@ClassName", student.ClassName),
-                ("@SectionName", student.SectionName),
-                ("@RollNumber", student.RollNumber),
-                ("@PreviousSchool", student.PreviousSchool),
-                ("@TransportRequired", student.TransportRequired),
-                ("@HostelRequired", student.HostelRequired),
-                ("@FatherGuardianName", student.FatherGuardianName),
-                ("@ParentContact", student.ParentContact),
-                ("@ParentEmail", student.ParentEmail),
-                ("@FatherOccupation", student.FatherOccupation),
-                ("@MotherName", student.MotherName),
-                ("@MotherContact", student.MotherContact),
-                ("@MotherOccupation", student.MotherOccupation),
-                ("@LocalGuardianName", student.LocalGuardianName),
-                ("@RelationWithStudent", student.RelationWithStudent),
-                ("@GuardianContact", student.GuardianContact),
-                ("@CurrentAddress", student.CurrentAddress),
-                ("@City", student.City),
-                ("@State", student.State),
-                ("@Pincode", student.Pincode),
-                ("@PermanentAddress", student.PermanentAddress),
-                ("@EmergencyContactName", student.EmergencyContactName),
-                ("@EmergencyContactNumber", student.EmergencyContactNumber),
-                ("@MedicalConditions", student.MedicalConditions),
-                ("@Allergies", student.Allergies),
-                ("@BirthCertificate", student.BirthCertificate),
-                ("@TransferCertificate", student.TransferCertificate),
-                ("@PreviousMarksheet", student.PreviousMarksheet),
-                ("@AadhaarCard", student.AadhaarCard),
-                ("@PassportSizePhoto", student.PassportSizePhoto),
-                ("@AddressProof", student.AddressProof),
-                ("@LmodBy", student.LmodBy));
+                manager.CreateParameters(46);
+
+                manager.AddParameter("@StudentId", student.StudentId);
+                manager.AddParameter("@StudentName", student.StudentName);
+                manager.AddParameter("@AdmissionNumber", student.AdmissionNumber);
+                manager.AddParameter("@Gender", student.Gender);
+                manager.AddParameter("@DateOfBirth", student.DateOfBirth?.Date);
+                manager.AddParameter("@BloodGroup", student.BloodGroup);
+                manager.AddParameter("@Nationality", student.Nationality);
+                manager.AddParameter("@Religion", student.Religion);
+                manager.AddParameter("@Category", student.Category);
+                manager.AddParameter("@MotherTongue", student.MotherTongue);
+                manager.AddParameter("@AadhaarNumber", student.AadhaarNumber);
+                manager.AddParameter("@AdmissionDate", student.AdmissionDate?.Date);
+                manager.AddParameter("@AcademicYear", student.AcademicYear);
+                manager.AddParameter("@AdmissionType", student.AdmissionType);
+                manager.AddParameter("@ClassName", student.ClassName);
+                manager.AddParameter("@SectionName", student.SectionName);
+                manager.AddParameter("@RollNumber", student.RollNumber);
+                manager.AddParameter("@PreviousSchool", student.PreviousSchool);
+                manager.AddParameter("@TransportRequired", student.TransportRequired);
+                manager.AddParameter("@HostelRequired", student.HostelRequired);
+                manager.AddParameter("@FatherGuardianName", student.FatherGuardianName);
+                manager.AddParameter("@ParentContact", student.ParentContact);
+                manager.AddParameter("@ParentEmail", student.ParentEmail);
+                manager.AddParameter("@FatherOccupation", student.FatherOccupation);
+                manager.AddParameter("@MotherName", student.MotherName);
+                manager.AddParameter("@MotherContact", student.MotherContact);
+                manager.AddParameter("@MotherOccupation", student.MotherOccupation);
+                manager.AddParameter("@LocalGuardianName", student.LocalGuardianName);
+                manager.AddParameter("@RelationWithStudent", student.RelationWithStudent);
+                manager.AddParameter("@GuardianContact", student.GuardianContact);
+                manager.AddParameter("@CurrentAddress", student.CurrentAddress);
+                manager.AddParameter("@City", student.City);
+                manager.AddParameter("@State", student.State);
+                manager.AddParameter("@Pincode", student.Pincode);
+                manager.AddParameter("@PermanentAddress", student.PermanentAddress);
+                manager.AddParameter("@EmergencyContactName", student.EmergencyContactName);
+                manager.AddParameter("@EmergencyContactNumber", student.EmergencyContactNumber);
+                manager.AddParameter("@MedicalConditions", student.MedicalConditions);
+                manager.AddParameter("@Allergies", student.Allergies);
+                manager.AddParameter("@BirthCertificate", student.BirthCertificate);
+                manager.AddParameter("@TransferCertificate", student.TransferCertificate);
+                manager.AddParameter("@PreviousMarksheet", student.PreviousMarksheet);
+                manager.AddParameter("@AadhaarCard", student.AadhaarCard);
+                manager.AddParameter("@PassportSizePhoto", student.PassportSizePhoto);
+                manager.AddParameter("@AddressProof", student.AddressProof);
+                manager.AddParameter("@LoginID", student.LmodBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "s_UpdateStudent"))
+                {
+                    if (reader.Read())
+                    {
+                        int rowsAffected = reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
-        public void DeleteStudent(int studentId, int? lmodBy)
+        // DELETE STUDENT
+        public void DeleteStudent(int studentId, string loginID)
         {
-            if (studentId <= 0)
-                throw new ArgumentException("A valid StudentId is required.");
+            try
+            {
+                if (studentId <= 0)
+                    throw new ArgumentException("A valid StudentId is required.");
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_DeleteStudent",
-                ("@StudentId", studentId),
-                ("@LmodBy", lmodBy));
+                manager.CreateParameters(2);
+
+                manager.AddParameter("@StudentId", studentId);
+                manager.AddParameter("LmodBy", loginID);
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "s_DeleteStudent"))
+                {
+                    if (reader.Read())
+                    {
+                        int rowsAffected = reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
     }
 }

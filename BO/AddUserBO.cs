@@ -7,6 +7,6 @@ namespace HSMS.API.BO
         public string EmployeeId { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
-        public int CreatedBy { get; set; }
+        public string CreatedBy { get; set; } = string.Empty;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using HSMS.API.BO;
 using HSMS.API.Database;
+using Microsoft.AspNetCore.Http.HttpResults;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -15,6 +16,7 @@ namespace HSMS.API.Repository
             manager = databaseManager;
         }
 
+        // GET USER LIST
         public List<UserBO> GetUserList()
         {
             List<UserBO> list = new List<UserBO>();
@@ -24,26 +26,26 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_user_list"))
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_GetUserList"))
                 {
                     while (reader.Read())
                     {
-                        UserBO user = new UserBO
-                        {
-                            UserId = reader["userid"] == DBNull.Value ? string.Empty : reader["userid"].ToString(),
-                            EmployeeId = reader["employeeid"] == DBNull.Value ? string.Empty : reader["employeeid"].ToString(),
-                            Name = reader["name"] == DBNull.Value ? string.Empty : reader["name"].ToString(),
-                            Email = reader["email"] == DBNull.Value ? string.Empty : reader["email"].ToString(),
-                            RoleId = reader["roleid"] == DBNull.Value ? null : Convert.ToInt32(reader["roleid"]),
-                            RoleName = reader["rolename"] == DBNull.Value ? string.Empty : reader["rolename"].ToString(),
-                            LastLogin = reader["lastlogin"] == DBNull.Value ? null : Convert.ToDateTime(reader["lastlogin"]),
-                            Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString(),
-                            CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),
-                            CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]),
-                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]),
-                            LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
-                            IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"])
-                        };
+                        UserBO user = new UserBO();
+
+                        user.UserId = reader["userid"] == DBNull.Value ? string.Empty : reader["userid"].ToString();
+                        user.EmployeeId = reader["employeeid"] == DBNull.Value ? string.Empty : reader["employeeid"].ToString();
+                        user.Name = reader["name"] == DBNull.Value ? string.Empty : reader["name"].ToString();
+                        user.Email = reader["email"] == DBNull.Value ? string.Empty : reader["email"].ToString();
+                        user.RoleId = reader["roleid"] == DBNull.Value ? null : Convert.ToInt32(reader["roleid"]);
+                        user.RoleName = reader["rolename"] == DBNull.Value ? string.Empty : reader["rolename"].ToString();
+                        user.LastLogin = reader["lastlogin"] == DBNull.Value ? null : Convert.ToDateTime(reader["lastlogin"]);
+                        user.Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString();
+                        user.CreatedBy = reader["createdby"] == DBNull.Value ? null : reader["createdby"].ToString();
+                        user.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
+                        user.LmodBy = reader["lmodby"] == DBNull.Value ? null : reader["lmodby"].ToString(); user.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
+                        user.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
                         list.Add(user);
                     }
@@ -54,7 +56,7 @@ namespace HSMS.API.Repository
             catch (Exception exception)
             {
                 throw new ApplicationException(
-                    $"Exception in {this.GetType().Name} - {exception.Message}",
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
                     exception);
             }
             finally
@@ -63,46 +65,49 @@ namespace HSMS.API.Repository
             }
         }
 
-        public bool AddUser(AddUserBO user)
+        // ADD USER
+        public int AddUser(AddUserBO user)
         {
             try
             {
                 int roleId = user.Role switch
                 {
                     "Admin" => 1,
-                    "HOD" => 2,
-                    "Teacher" => 3,
+                    "Teacher" => 2,
+                    "HOD" => 3,
+                    "Student" => 4,
                     _ => throw new ArgumentException("Invalid role selected.")
                 };
 
                 manager.CreateParameters(6);
 
-                manager.AddParameter("userid", user.UserId);
-                manager.AddParameter("password", BCrypt.Net.BCrypt.HashPassword(user.Password));
-                manager.AddParameter("employeeid", user.EmployeeId);
-                manager.AddParameter("roleid", roleId);
-                manager.AddParameter("createdby", user.CreatedBy);
-                manager.AddParameter("lmodby", user.CreatedBy);
+                manager.AddParameter("@UserId", user.UserId);
+                manager.AddParameter("@Password", BCrypt.Net.BCrypt.HashPassword(user.Password));
+                manager.AddParameter("@EmployeeId", user.EmployeeId);
+                manager.AddParameter("@RoleId", roleId);
+                manager.AddParameter("@CreatedBy", user.CreatedBy);
+                manager.AddParameter("@LmodBy", user.CreatedBy);
 
                 manager.OpenConnection();
 
                 using (IDataReader reader = manager.ExecuteReader(
-                    CommandType.Text,
-                    @"INSERT INTO public.t_user
-              (userid, password, employeeid, roleid, status,
-               createdby, createdon, lmodby, lmodon, isactive)
-              VALUES
-              (@userid, @password, @employeeid, @roleid, 'Active',
-               @createdby, CURRENT_TIMESTAMP, @lmodby, CURRENT_TIMESTAMP, 1)
-              RETURNING userid"))
+                    CommandType.StoredProcedure,
+                    "dbo.s_AddUser"))
                 {
-                    return reader.Read();
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
                 }
+
+                return 0;
             }
             catch (Exception exception)
             {
                 throw new ApplicationException(
-                    $"Exception in {GetType().Name} - {exception.Message}",
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
                     exception);
             }
             finally
@@ -111,37 +116,83 @@ namespace HSMS.API.Repository
             }
         }
 
-        // =========================================================
-        // USER - ADD / EDIT / DELETE
-        // =========================================================
-
-        public void UpdateUser(UserBO user)
+        // UPDATE USER
+        public int UpdateUser(UserBO user)
         {
-            if (string.IsNullOrWhiteSpace(user.UserId))
-                throw new ArgumentException("A valid UserId is required.");
+            try
+            {
+                manager.CreateParameters(5);
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_UpdateUser",
-                ("@UserId", user.UserId),
-                ("@EmployeeId", user.EmployeeId),
-                ("@RoleId", user.RoleId),
-                ("@Status", user.Status),
-                ("@LmodBy", user.LmodBy));
+                manager.AddParameter("@UserId", user.UserId);
+                manager.AddParameter("@EmployeeId", user.EmployeeId);
+                manager.AddParameter("@RoleId", user.RoleId);
+                manager.AddParameter("@Status", user.Status);
+                manager.AddParameter("@LModBy", user.LmodBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_UpdateUser"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
 
-        public void DeleteUser(string userId, int? lmodBy)
+        // DELETE USER
+        public int DeleteUser(string userId, string  lmodBy)
         {
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new ArgumentException("A valid UserId is required.");
+            try
+            {
+                manager.CreateParameters(2);
 
-            ProcedureHelper.ExecuteCommand(
-                manager,
-                GetType().Name,
-                "s_DeleteUser",
-                ("@UserId", userId),
-                ("@LmodBy", lmodBy));
+                manager.AddParameter("@UserId", userId);
+                manager.AddParameter("@LModBy", lmodBy);
+
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_DeleteUser"))
+                {
+                    if (reader.Read())
+                    {
+                        return reader["RowsAffected"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["RowsAffected"]);
+                    }
+                }
+
+                return 0;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
         }
     }
 }

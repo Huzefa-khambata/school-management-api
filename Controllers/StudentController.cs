@@ -7,7 +7,7 @@ using System;
 
 namespace HSMS.API.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class StudentController : ControllerBase
@@ -19,55 +19,49 @@ namespace HSMS.API.Controllers
             _studentRepository = studentRepository;
         }
 
-        // GET STUDENT LIST
+        // GET STUDENT LIST - Admin and HOD/Principal can view
         [HttpGet]
         [Route("GetStudentList")]
+        [Authorize(Roles = "Admin,HOD")]
         public JsonResult GetStudentList()
         {
             string LoginID = HttpContext.User.Identity.Name;
-
             var result = _studentRepository.GetStudentList();
-
             return new JsonResult(new { result = result });
         }
 
-        // ADD STUDENT
+        // ADD STUDENT - Admin only
         [HttpPost]
         [Route("AddStudent")]
+        [Authorize(Roles = "Admin")]
         public JsonResult AddStudent(StudentBO Data)
         {
             string LoginID = HttpContext.User.Identity.Name;
-
             Data.CreatedBy = LoginID;
-
             var result = _studentRepository.AddStudent(Data);
-
             return new JsonResult(new { result = result });
         }
 
-        // UPDATE STUDENT
+        // UPDATE STUDENT - Admin only
         [HttpPost]
         [Route("UpdateStudent")]
+        [Authorize(Roles = "Admin")]
         public JsonResult UpdateStudent(StudentBO Data)
         {
             string LoginID = HttpContext.User.Identity.Name;
-
             Data.LmodBy = LoginID;
-
             _studentRepository.UpdateStudent(Data);
-
             return new JsonResult(new { result = 1 });
         }
 
-        // DELETE STUDENT
+        // DELETE STUDENT - Admin only
         [HttpPost]
         [Route("DeleteStudent")]
+        [Authorize(Roles = "Admin")]
         public JsonResult DeleteStudent(StudentBO Data)
         {
             string LoginID = HttpContext.User.Identity.Name;
-
             _studentRepository.DeleteStudent(Data.StudentId, LoginID);
-
             return new JsonResult(new { result = 1 });
         }
     }

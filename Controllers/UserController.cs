@@ -6,7 +6,7 @@ using System;
 
 namespace HSMS.API.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,HOD")]
     [ApiController]
     [Route("api/[controller]")]
     public class UserController : ControllerBase

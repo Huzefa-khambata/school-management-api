@@ -24,7 +24,7 @@ namespace HSMS.API.Repository
                 manager.CreateParameters(0);
                 manager.OpenConnection();
 
-                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_timetable_list"))
+                using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "s_GetTimetable"))
                 {
                     while (reader.Read())
                     {
@@ -41,9 +41,9 @@ namespace HSMS.API.Repository
                             TeacherName = reader["teachername"] == DBNull.Value ? string.Empty : reader["teachername"].ToString(),
                             RoomNumber = reader["roomnumber"] == DBNull.Value ? string.Empty : reader["roomnumber"].ToString(),
                             TeacherId = reader["teacherid"] == DBNull.Value ? null : Convert.ToInt32(reader["teacherid"]),
-                            CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]),
+                            CreatedBy = reader["CreatedBy"] == DBNull.Value ? null : reader["CreatedBy"].ToString(),
                             CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]),
-                            LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]),
+                            LmodBy = reader["lmodby"] == DBNull.Value ? null : reader["lmodby"].ToString(),
                             LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]),
                             IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"])
                         };

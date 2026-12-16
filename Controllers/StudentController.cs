@@ -7,15 +7,9 @@ using System;
 
 namespace HSMS.API.Controllers
 {
-<<<<<<< HEAD
-<<<<<<< HEAD
+
     [Authorize]
-=======
-    [Authorize(Roles = "Admin,HOD")]
->>>>>>> 5539c69 (Update authorization in controllers)
-=======
-    [Authorize(Roles = "Admin,HOD,Teacher")]
->>>>>>> c1f3672 (Push latest local API changes)
+
     [ApiController]
     [Route("api/[controller]")]
     public class StudentController : ControllerBase

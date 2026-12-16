@@ -6,14 +6,10 @@ using System;
 
 namespace HSMS.API.Controllers
 {
-<<<<<<< HEAD
+
 
     [Authorize]
-
-    [Authorize(Roles = "Admin,HOD")]
-=======
-    [Authorize(Roles = "Admin,HOD,Teacher")]
->>>>>>> c1f3672 (Push latest local API changes)
+ 
     [ApiController]
     [Route("api/[controller]")]
     public class TeacherController : ControllerBase

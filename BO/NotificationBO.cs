@@ -17,10 +17,8 @@
     public class SendReceiptBO
     {
         public int StudentId { get; set; }
-        public string StudentName { get; set; }
-        public string ParentContact { get; set; }
         public decimal Amount { get; set; }
-        public string FeeName { get; set; }
-        public string ReceiptNo { get; set; }
+        public string? FeeName { get; set; }
+        public string? ReceiptNo { get; set; }
     }
 }

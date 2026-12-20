@@ -12,11 +12,16 @@ namespace HSMS.API.Controllers
     public class NotificationController : ControllerBase
     {
         private readonly NotificationRepository _repo;
+        private readonly StudentRepository _studentRepo;
         private readonly TwilioWhatsAppService _whatsApp;
 
-        public NotificationController(NotificationRepository repo, TwilioWhatsAppService whatsApp)
+        public NotificationController(
+            NotificationRepository repo,
+            StudentRepository studentRepo,
+            TwilioWhatsAppService whatsApp)
         {
             _repo = repo;
+            _studentRepo = studentRepo;
             _whatsApp = whatsApp;
         }
 
@@ -26,18 +31,37 @@ namespace HSMS.API.Controllers
         {
             string LoginID = HttpContext.User.Identity.Name;
 
-            string message =
-                $"Hello {data.StudentName}, we have received your payment of Rs. {data.Amount:N2} " +
-                $"towards {data.FeeName ?? "school fees"}. Receipt No: {data.ReceiptNo}. Thank you.";
+            var student = _studentRepo.GetStudentList()
+                .FirstOrDefault(s => s.StudentId == data.StudentId);
 
-            var result = await _whatsApp.SendTextAsync(data.ParentContact, message);
+            if (student == null || string.IsNullOrWhiteSpace(student.ParentContact))
+            {
+                _repo.AddNotificationLog(new NotificationBO
+                {
+                    StudentId = data.StudentId,
+                    Channel = "WhatsApp",
+                    NotificationType = "FeeReceipt",
+                    Recipient = "N/A",
+                    Status = "Failed",
+                    ErrorMessage = "Student or parent contact number not found.",
+                    CreatedBy = LoginID
+                });
+
+                return new JsonResult(new { result = new { sent = false, messageId = (string?)null, error = "Parent contact number not found." } });
+            }
+
+            string message =
+                $"Dear Parent, we have received Rs. {data.Amount:N2} towards {data.FeeName ?? "school fees"} " +
+                $"for {student.StudentName}. Receipt No: {data.ReceiptNo}. Thank you.";
+
+            var result = await _whatsApp.SendTextAsync(student.ParentContact, message);
 
             _repo.AddNotificationLog(new NotificationBO
             {
                 StudentId = data.StudentId,
                 Channel = "WhatsApp",
                 NotificationType = "FeeReceipt",
-                Recipient = TwilioWhatsAppService.NormalizePhone(data.ParentContact),
+                Recipient = TwilioWhatsAppService.NormalizePhone(student.ParentContact),
                 Status = result.Ok ? "Sent" : "Failed",
                 ProviderMessageId = result.MessageId,
                 ErrorMessage = result.Error,

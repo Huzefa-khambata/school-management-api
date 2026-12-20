@@ -169,9 +169,22 @@ namespace HSMS.API.Repository
                 {
                     if (reader.Read())
                     {
-                        return reader["RowsAffected"] == DBNull.Value
+                        int status = reader["status"] == DBNull.Value
                             ? 0
-                            : Convert.ToInt32(reader["RowsAffected"]);
+                            : Convert.ToInt32(reader["status"]);
+
+                        if (status != 1)
+                        {
+                            throw new ApplicationException(
+                                reader["msg"] == DBNull.Value
+                                    ? "Unable to add student."
+                                    : reader["msg"].ToString());
+                        }
+
+                        // Return the new StudentId
+                        return reader["StudentId"] == DBNull.Value
+                            ? 0
+                            : Convert.ToInt32(reader["StudentId"]);
                     }
                 }
 

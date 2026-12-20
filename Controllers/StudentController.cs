@@ -24,7 +24,7 @@ namespace HSMS.API.Controllers
         // GET STUDENT LIST - Admin and HOD/Principal can view
         [HttpGet]
         [Route("GetStudentList")]
-        [Authorize(Roles = "Admin,HOD")]
+        [Authorize(Roles = "Admin,HOD,Teacher")]
         public JsonResult GetStudentList()
         {
             string LoginID = HttpContext.User.Identity.Name;

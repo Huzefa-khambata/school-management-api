@@ -45,6 +45,7 @@ builder.Services.AddScoped<TimetableRepository>();
 builder.Services.AddScoped<NoticeRepository>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<AuthRepository>();
+builder.Services.AddScoped<MarksRepository>();
 
 builder.Services.AddCors(options =>
 {
@@ -60,6 +61,12 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
+
+builder.Services.Configure<HSMS.API.Services.TwilioSettings>(builder.Configuration.GetSection("Twilio"));
+builder.Services.AddHttpClient<HSMS.API.Services.TwilioWhatsAppService>();
+builder.Services.AddScoped<NotificationRepository>();
 
 var app = builder.Build();
 

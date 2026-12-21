@@ -10,9 +10,9 @@
         public int? Strength { get; set; }
         public string? ClassTeacher { get; set; }
 
-        public int? CreatedBy { get; set; }
+        public string? CreatedBy { get; set; }
         public DateTime? CreatedOn { get; set; }
-        public int? LmodBy { get; set; }
+        public string? LmodBy { get; set; }
         public DateTime? LmodOn { get; set; }
         public int? IsActive { get; set; }
     }

@@ -40,9 +40,9 @@ namespace HSMS.API.Repository
                         classSection.SectionName = reader["sectionname"] == DBNull.Value ? string.Empty : reader["sectionname"].ToString();
                         classSection.Strength = reader["strength"] == DBNull.Value ? null : Convert.ToInt32(reader["strength"]);
                         classSection.ClassTeacher = reader["classteacher"] == DBNull.Value ? string.Empty : reader["classteacher"].ToString();
-                        classSection.CreatedBy = reader["createdby"] == DBNull.Value ? null : Convert.ToInt32(reader["createdby"]);
+                        classSection.CreatedBy = reader["createdby"] == DBNull.Value ? null : reader["createdby"].ToString();
                         classSection.CreatedOn = reader["createdon"] == DBNull.Value ? null : Convert.ToDateTime(reader["createdon"]);
-                        classSection.LmodBy = reader["lmodby"] == DBNull.Value ? null : Convert.ToInt32(reader["lmodby"]);
+                        classSection.LmodBy = reader["lmodby"] == DBNull.Value ? null : reader["lmodby"].ToString();
                         classSection.LmodOn = reader["lmodon"] == DBNull.Value ? null : Convert.ToDateTime(reader["lmodon"]);
                         classSection.IsActive = reader["isactive"] == DBNull.Value ? null : Convert.ToInt32(reader["isactive"]);
 
@@ -109,10 +109,7 @@ namespace HSMS.API.Repository
         }
 
         // DELETE CLASS SECTION
-        public int DeleteClassSection(
-            string className,
-            string sectionName,
-            int? lmodBy)
+        public int DeleteClassSection(string className, string sectionName, string? lmodBy)
         {
             try
             {

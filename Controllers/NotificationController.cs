@@ -54,8 +54,11 @@ namespace HSMS.API.Controllers
                 $"Dear Parent, we have received Rs. {data.Amount:N2} towards {data.FeeName ?? "school fees"} " +
                 $"for {student.StudentName}. Receipt No: {data.ReceiptNo}. Thank you.";
 
-            var result = await _whatsApp.SendTextAsync(student.ParentContact, message);
-
+            var result = await _whatsApp.SendTextAsync(
+                student.ParentContact,
+                message,
+                $"Rs. {data.Amount:N0} for {data.FeeName ?? "fees"}",
+                $"receipt {data.ReceiptNo}");
             _repo.AddNotificationLog(new NotificationBO
             {
                 StudentId = data.StudentId,

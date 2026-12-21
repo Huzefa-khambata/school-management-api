@@ -10,6 +10,7 @@ namespace HSMS.API.Services
         public string AccountSid { get; set; }
         public string AuthToken { get; set; }
         public string FromNumber { get; set; }
+        public string? ContentSid { get; set; }
     }
 
     public class TwilioWhatsAppService
@@ -31,14 +32,30 @@ namespace HSMS.API.Services
             return "+" + digits;
         }
 
-        public async Task<(bool Ok, string MessageId, string Error)> SendTextAsync(string to, string message)
+        public async Task<(bool Ok, string MessageId, string Error)> SendTextAsync(
+            string to, string message, params string[] templateVars)
         {
-            var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            var fields = new Dictionary<string, string>
             {
                 ["From"] = "whatsapp:" + _settings.FromNumber,
-                ["To"] = "whatsapp:" + NormalizePhone(to),
-                ["Body"] = message
-            });
+                ["To"] = "whatsapp:" + NormalizePhone(to)
+            };
+
+            if (!string.IsNullOrWhiteSpace(_settings.ContentSid))
+            {
+                var vars = new Dictionary<string, string>();
+                for (int i = 0; i < templateVars.Length; i++)
+                    vars[(i + 1).ToString()] = templateVars[i];
+
+                fields["ContentSid"] = _settings.ContentSid;
+                fields["ContentVariables"] = JsonSerializer.Serialize(vars);
+            }
+            else
+            {
+                fields["Body"] = message;
+            }
+            Console.WriteLine("Twilio request fields: " + string.Join(", ", fields.Keys));
+            var form = new FormUrlEncodedContent(fields);
 
             var request = new HttpRequestMessage(HttpMethod.Post,
                 $"https://api.twilio.com/2010-04-01/Accounts/{_settings.AccountSid}/Messages.json");

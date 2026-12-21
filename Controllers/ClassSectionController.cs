@@ -29,7 +29,7 @@ namespace HSMS.API.Controllers
         [Route("EditClassSection")]
         public JsonResult EditClassSection(ClassSectionBO Data)
         {
-            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            string LoginID = HttpContext.User.Identity.Name;
 
             Data.LmodBy = LoginID;
 
@@ -42,7 +42,7 @@ namespace HSMS.API.Controllers
         [Route("DeleteClassSection")]
         public JsonResult DeleteClassSection(ClassSectionBO Data)
         {
-            int LoginID = Int32.Parse(HttpContext.User.Identity.Name);
+            string LoginID = HttpContext.User.Identity.Name;
             var result = _classSectionRepository.DeleteClassSection(Data.ClassName, Data.SectionName, LoginID);
             return new JsonResult(new { result = result });
         }

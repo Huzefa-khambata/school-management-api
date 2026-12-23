@@ -67,6 +67,8 @@ builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
 builder.Services.Configure<HSMS.API.Services.TwilioSettings>(builder.Configuration.GetSection("Twilio"));
 builder.Services.AddHttpClient<HSMS.API.Services.TwilioWhatsAppService>();
 builder.Services.AddScoped<NotificationRepository>();
+builder.Services.Configure<HSMS.API.Services.BrevoSettings>(builder.Configuration.GetSection("Brevo"));
+builder.Services.AddHttpClient<HSMS.API.Services.BrevoEmailService>();
 
 var app = builder.Build();
 

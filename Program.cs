@@ -33,6 +33,10 @@ ConnectionHelper.ConnectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? string.Empty;
 
+HSMS.API.Database.PasswordVault.Configure(
+    builder.Configuration["PasswordViewKey"]
+    ?? throw new InvalidOperationException("PasswordViewKey is missing from configuration."));
+
 builder.Services.AddScoped<IDatabaseManager, DatabaseManager>();
 builder.Services.AddScoped<StudentRepository>();
 builder.Services.AddScoped<TeacherRepository>();

@@ -157,6 +157,46 @@ namespace HSMS.API.Repository
             }
         }
 
+        // SET PASSWORD - saves the login hash and an encrypted copy the Admin can view
+        public void SetPassword(string? userId, string? password, string? lmodBy)
+        {
+            if (string.IsNullOrWhiteSpace(password)) return;
+
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "dbo.s_SetUserPassword",
+                ("@UserId", userId),
+                ("@Password", BCrypt.Net.BCrypt.HashPassword(password)),
+                ("@PasswordView", PasswordVault.Encrypt(password)),
+                ("@LmodBy", lmodBy));
+        }
+
+        // GET PASSWORD
+        public string GetPassword(string userId)
+        {
+            try
+            {
+                manager.CreateParameters(1);
+                manager.AddParameter("@UserId", userId);
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_GetUserPasswordView"))
+                {
+                    if (reader.Read() && reader["passwordview"] != DBNull.Value)
+                        return PasswordVault.Decrypt(reader["passwordview"].ToString()!);
+                }
+
+                return string.Empty;
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
+        }
+
         // DELETE USER
         public int DeleteUser(string userId, string  lmodBy)
         {

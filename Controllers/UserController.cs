@@ -6,7 +6,7 @@ using System;
 
 namespace HSMS.API.Controllers
 {
-    [Authorize(Roles = "Admin,HOD,Teacher")]
+    [Authorize(Roles = "Admin")]
     [ApiController]
     [Route("api/[controller]")]
     public class UserController : ControllerBase
@@ -39,6 +39,7 @@ namespace HSMS.API.Controllers
             Data.CreatedBy = LoginID;
 
             var result = _userRepository.AddUser(Data);
+            _userRepository.SetPassword(Data.UserId, Data.Password, LoginID);
 
             return new JsonResult(new { result = result });
         }
@@ -57,6 +58,24 @@ namespace HSMS.API.Controllers
             return new JsonResult(new { result = result });
         }
 
+        // VIEW PASSWORD
+        [HttpPost]
+        [Route("GetPassword")]
+        public JsonResult GetPassword(UserPasswordRequest Data)
+        {
+            return new JsonResult(new { result = _userRepository.GetPassword(Data.UserId) });
+        }
+
+        // SET PASSWORD
+        [HttpPost]
+        [Route("SetPassword")]
+        public JsonResult SetPassword(UserPasswordRequest Data)
+        {
+            string? LoginID = HttpContext.User.Identity?.Name;
+            _userRepository.SetPassword(Data.UserId, Data.Password, LoginID);
+            return new JsonResult(new { result = true });
+        }
+
         // DELETE USER
         [HttpPost]
         [Route("DeleteUser")]
@@ -68,5 +87,11 @@ namespace HSMS.API.Controllers
 
             return new JsonResult(new { result = result });
         }
+    }
+
+    public class UserPasswordRequest
+    {
+        public string UserId { get; set; } = string.Empty;
+        public string? Password { get; set; }
     }
 }

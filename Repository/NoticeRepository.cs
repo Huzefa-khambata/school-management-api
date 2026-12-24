@@ -97,7 +97,7 @@ namespace HSMS.API.Repository
             ProcedureHelper.ExecuteCommand(
                 manager,
                 GetType().Name,
-                "s_UpdateNotice",
+                "s_EditNotice",
                 ("@NoticeId", notice.NoticeId),
                 ("@NoticeTitle", notice.NoticeTitle),
                 ("@NoticeDescription", notice.NoticeDescription),

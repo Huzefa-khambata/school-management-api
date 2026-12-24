@@ -36,11 +36,12 @@ namespace HSMS.API.Controllers
         [HttpPost]
         [Route("AddTeacher")]
         [Authorize(Roles = "Admin")]
-        public JsonResult AddTeacher(TeacherBO Data)
+        public JsonResult AddTeacher(TeacherBO Data, [FromServices] UserRepository userRepository)
         {
             string LoginID = HttpContext.User.Identity.Name;
             Data.CreatedBy = LoginID;
             var result = _teacherRepository.AddTeacher(Data);
+            userRepository.SetPassword(Data.UserId, Data.Password, LoginID);
             return new JsonResult(new { result = result });
         }
 
@@ -48,11 +49,12 @@ namespace HSMS.API.Controllers
         [HttpPut]
         [Route("EditTeacher")]
         [Authorize(Roles = "Admin")]
-        public JsonResult EditTeacher(TeacherBO Data)
+        public JsonResult EditTeacher(TeacherBO Data, [FromServices] UserRepository userRepository)
         {
             string LoginID = HttpContext.User.Identity.Name;
             Data.LmodBy = LoginID;
             var result = _teacherRepository.EditTeacher(Data);
+            userRepository.SetPassword(Data.UserId, Data.Password, LoginID);
             return new JsonResult(new { result = result });
         }
 

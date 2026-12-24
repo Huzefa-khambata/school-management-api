@@ -93,7 +93,7 @@ namespace HSMS.API.Repository
             ProcedureHelper.ExecuteCommand(
                 manager,
                 GetType().Name,
-                "s_UpdateSubject",
+                "s_EditSubject",
                 ("@SubjectId", subject.SubjectId),
                 ("@SubjectCode", subject.SubjectCode),
                 ("@SubjectName", subject.SubjectName),

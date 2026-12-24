@@ -21,4 +21,13 @@
         public string? FeeName { get; set; }
         public string? ReceiptNo { get; set; }
     }
+    public class ExamNoticeBO
+    {
+        public string? ExamName { get; set; }
+        public string? ExamType { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public int? MaxMarks { get; set; }
+        public List<string>? ClassNames { get; set; }
+    }
 }

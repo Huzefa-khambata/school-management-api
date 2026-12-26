@@ -50,6 +50,7 @@ builder.Services.AddScoped<NoticeRepository>();
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<MarksRepository>();
+builder.Services.AddScoped<ApprovalRepository>();
 
 builder.Services.AddCors(options =>
 {

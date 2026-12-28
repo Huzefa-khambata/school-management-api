@@ -14,6 +14,20 @@ namespace HSMS.API.Repository
             manager = databaseManager;
         }
 
+        // FOR EMAILS - a receipt without the school's address is better than no receipt
+        public SchoolBO GetSchoolOrEmpty()
+        {
+            try
+            {
+                return GetSchool();
+            }
+            catch (ApplicationException exception)
+            {
+                Console.WriteLine($"School details are missing on the receipt: {exception.Message}");
+                return new SchoolBO();
+            }
+        }
+
         // GET SCHOOL - each school has its own database, so there is one record
         public SchoolBO GetSchool()
         {

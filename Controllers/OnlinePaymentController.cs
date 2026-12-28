@@ -157,19 +157,22 @@ namespace HSMS.API.Controllers
         private async Task EmailReceipt(
             List<FeePart> parts, List<int> paymentIds, string paymentMode, string paymentId, string loginID)
         {
+            int? studentId = null;
+            string? email = null;
             try
             {
                 // read again, so the balance on the receipt includes this payment
                 var details = _studentRepository.GetMyDetails(loginID)!;
                 var student = (Dictionary<string, object?>)details["student"]!;
-                string? email = student["parentEmail"]?.ToString()?.Trim();
+                studentId = Convert.ToInt32(((List<Dictionary<string, object?>>)details["fees"]!)[0]["studentId"]);
+                email = student["parentEmail"]?.ToString()?.Trim();
                 if (string.IsNullOrWhiteSpace(email))
                 {
-                    Console.WriteLine($"Receipt email for {paymentId} was not sent: the student has no email address.");
+                    LogReceipt(studentId, email, paymentId, null, "The student has no email address.", loginID);
                     return;
                 }
 
-                SchoolBO school = _schoolRepository.GetSchool();
+                SchoolBO school = _schoolRepository.GetSchoolOrEmpty();
                 string html = ReceiptEmail.Build(
                     school,
                     student["studentName"]?.ToString(),
@@ -187,23 +190,36 @@ namespace HSMS.API.Controllers
                     email, student["fatherGuardianName"]?.ToString() ?? "Parent",
                     $"Fee receipt for {student["studentName"]} - {ReceiptEmail.SchoolName(school)}", html);
 
-                if (!result.Ok) Console.WriteLine($"Receipt email for {paymentId} was not sent: {result.Error}");
+                LogReceipt(studentId, email, paymentId, result.MessageId, result.Ok ? null : result.Error, loginID);
+            }
+            catch (Exception exception)
+            {
+                LogReceipt(studentId, email, paymentId, null, exception.Message, loginID);
+            }
+        }
 
+        // Every attempt is in the notification log, also one that never reached the email service
+        private void LogReceipt(
+            int? studentId, string? email, string paymentId, string? messageId, string? error, string loginID)
+        {
+            if (error != null) Console.WriteLine($"Receipt email for {paymentId} was not sent: {error}");
+            try
+            {
                 _notificationRepository.AddNotificationLog(new NotificationBO
                 {
-                    StudentId = Convert.ToInt32(((List<Dictionary<string, object?>>)details["fees"]!)[0]["studentId"]),
+                    StudentId = studentId,
                     Channel = "Email",
                     NotificationType = "FeeReceipt",
-                    Recipient = email,
-                    Status = result.Ok ? "Sent" : "Failed",
-                    ProviderMessageId = result.MessageId!,
-                    ErrorMessage = result.Error!,
+                    Recipient = string.IsNullOrWhiteSpace(email) ? "N/A" : email,
+                    Status = error == null ? "Sent" : "Failed",
+                    ProviderMessageId = messageId!,
+                    ErrorMessage = (error?.Length > 900 ? error[..900] : error)!,
                     CreatedBy = loginID
                 });
             }
             catch (Exception exception)
             {
-                Console.WriteLine($"Receipt email for {paymentId} was not sent: {exception.Message}");
+                Console.WriteLine($"Receipt email for {paymentId} could not be logged: {exception.Message}");
             }
         }
     }

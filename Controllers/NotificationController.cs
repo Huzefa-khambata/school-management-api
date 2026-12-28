@@ -53,7 +53,7 @@ namespace HSMS.API.Controllers
             }
 
             string feeName = data.FeeName ?? "school fees";
-            SchoolBO school = schoolRepository.GetSchool();
+            SchoolBO school = schoolRepository.GetSchoolOrEmpty();
             string html = ReceiptEmail.Build(
                 school, student.StudentName, student.AdmissionNumber,
                 string.Join("-", new[] { student.ClassName, student.SectionName }.Where(part => !string.IsNullOrWhiteSpace(part))),

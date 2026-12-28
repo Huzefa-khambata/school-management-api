@@ -33,6 +33,7 @@ namespace HSMS.API.Repository
         {
             try
             {
+                manager.CreateParameters(0);
                 manager.OpenConnection();
 
                 using (IDataReader reader = manager.ExecuteReader(CommandType.StoredProcedure, "dbo.s_GetSchool"))

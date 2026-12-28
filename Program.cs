@@ -51,6 +51,7 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<MarksRepository>();
 builder.Services.AddScoped<ApprovalRepository>();
+builder.Services.AddScoped<OnlinePaymentRepository>();
 
 builder.Services.AddCors(options =>
 {
@@ -74,6 +75,8 @@ builder.Services.AddHttpClient<HSMS.API.Services.TwilioWhatsAppService>();
 builder.Services.AddScoped<NotificationRepository>();
 builder.Services.Configure<HSMS.API.Services.BrevoSettings>(builder.Configuration.GetSection("Brevo"));
 builder.Services.AddHttpClient<HSMS.API.Services.BrevoEmailService>();
+builder.Services.Configure<HSMS.API.Services.RazorpaySettings>(builder.Configuration.GetSection("Razorpay"));
+builder.Services.AddHttpClient<HSMS.API.Services.RazorpayService>();
 
 var app = builder.Build();
 

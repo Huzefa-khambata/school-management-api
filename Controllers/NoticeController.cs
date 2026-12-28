@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD,Teacher")]
     [ApiController]
     [Route("api/[controller]")]
     public class NoticeController : ControllerBase
@@ -36,6 +38,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddNotice")]
         public IActionResult AddNotice([FromBody] NoticeBO notice)
         {
@@ -66,6 +69,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateNotice")]
         public IActionResult UpdateNotice([FromBody] NoticeBO notice)
         {
@@ -95,6 +99,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteNotice/{noticeId:int}")]
         public IActionResult DeleteNotice(int noticeId, [FromQuery] int? lmodBy = null)
         {

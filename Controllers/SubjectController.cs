@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD,Teacher")]
     [ApiController]
     [Route("api/[controller]")]
     public class SubjectController : ControllerBase
@@ -36,6 +38,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddSubject")]
         public IActionResult AddSubject([FromBody] SubjectBO subject)
         {
@@ -66,6 +69,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateSubject")]
         public IActionResult UpdateSubject([FromBody] SubjectBO subject)
         {
@@ -95,6 +99,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteSubject/{subjectId:int}")]
         public IActionResult DeleteSubject(int subjectId, [FromQuery] int? lmodBy = null)
         {

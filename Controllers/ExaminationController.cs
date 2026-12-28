@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD,Teacher")]
     [ApiController]
     [Route("api/[controller]")]
     public class ExaminationController : ControllerBase
@@ -36,6 +38,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddExamination")]
         public IActionResult AddExamination([FromBody] ExaminationBO examination)
         {
@@ -66,6 +69,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateExamination")]
         public IActionResult UpdateExamination([FromBody] ExaminationBO examination)
         {
@@ -95,6 +99,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteExamination/{examinationId:int}")]
         public IActionResult DeleteExamination(int examinationId, [FromQuery] int? lmodBy = null)
         {

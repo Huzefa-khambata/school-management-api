@@ -41,7 +41,21 @@ namespace HSMS.API.Controllers
             string LoginID = HttpContext.User.Identity.Name;
             Data.CreatedBy = LoginID;
             var result = _studentRepository.AddStudent(Data);
-            return new JsonResult(new { result = result });
+
+            // The student is saved already, so a problem here is reported and not thrown:
+            // otherwise the admin would add the same student again
+            string? warning = null;
+            try
+            {
+                _studentRepository.AddStudentFee(result);
+            }
+            catch (ApplicationException exception)
+            {
+                Console.WriteLine(exception.Message);
+                warning = "The student was added, but the fee record was not created.";
+            }
+
+            return new JsonResult(new { result = result, warning = warning });
         }
 
         // UPDATE STUDENT - Admin only
@@ -65,6 +79,50 @@ namespace HSMS.API.Controllers
             string LoginID = HttpContext.User.Identity.Name;
             _studentRepository.DeleteStudent(Data.StudentId, LoginID);
             return new JsonResult(new { result = 1 });
+        }
+
+        // GET STUDENT LOGIN - Admin only. The password is never part of it
+        [HttpGet]
+        [Route("GetStudentLogin")]
+        [Authorize(Roles = "Admin")]
+        public JsonResult GetStudentLogin(int studentId)
+        {
+            var result = _studentRepository.GetStudentLogin(studentId);
+            return new JsonResult(new { result = result });
+        }
+
+        // SAVE STUDENT LOGIN - Admin only. An empty password keeps the current one
+        [HttpPost]
+        [Route("SaveStudentLogin")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult SaveStudentLogin(StudentLoginBO Data, [FromServices] UserRepository userRepository)
+        {
+            string LoginID = HttpContext.User.Identity!.Name!;
+            Data.UserId = Data.UserId?.Trim();
+            Data.LmodBy = LoginID;
+
+            string? message = _studentRepository.SaveStudentLogin(Data);
+            if (message != null) return BadRequest(new { message = message });
+
+            // also keeps the copy that the Admin can view, as for every other user
+            userRepository.SetPassword(Data.UserId, Data.Password, LoginID);
+            return Ok(new { result = Data.UserId });
+        }
+
+        // GET MY DETAILS - a Student sees only their own record.
+        // The admission number comes from the token, never from the request
+        [HttpGet]
+        [Route("GetMyDetails")]
+        [Authorize(Roles = "Student")]
+        public IActionResult GetMyDetails()
+        {
+            string LoginID = HttpContext.User.Identity!.Name!;
+            var result = _studentRepository.GetMyDetails(LoginID);
+            if (result == null)
+            {
+                return NotFound(new { message = "This login is not linked to a student. Please contact the school office." });
+            }
+            return Ok(new { result = result });
         }
     }
 }

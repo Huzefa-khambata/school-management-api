@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD,Teacher")]
     [ApiController]
     [Route("api/[controller]")]
     public class AttendanceController : ControllerBase
@@ -36,6 +38,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin,Teacher")]
         [Route("AddAttendance")]
         public IActionResult AddAttendance([FromBody] AttendanceBO attendance)
         {
@@ -66,6 +69,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin,Teacher")]
         [Route("UpdateAttendance")]
         public IActionResult UpdateAttendance([FromBody] AttendanceBO attendance)
         {
@@ -95,6 +99,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin,Teacher")]
         [Route("DeleteAttendance/{attendanceId:int}")]
         public IActionResult DeleteAttendance(int attendanceId, [FromQuery] int? lmodBy = null)
         {

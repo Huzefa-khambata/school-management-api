@@ -328,5 +328,151 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // GET STUDENT LOGIN - null when the student has no login yet
+        public StudentLoginBO? GetStudentLogin(int studentId)
+        {
+            try
+            {
+                manager.CreateParameters(1);
+                manager.AddParameter("@StudentId", studentId);
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_GetStudentLogin"))
+                {
+                    if (!reader.Read()) return null;
+
+                    return new StudentLoginBO
+                    {
+                        StudentId = studentId,
+                        UserId = reader["userid"].ToString(),
+                        Status = reader["status"] == DBNull.Value ? string.Empty : reader["status"].ToString(),
+                        LastLogin = reader["lastlogin"] == DBNull.Value ? null : Convert.ToDateTime(reader["lastlogin"])
+                    };
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
+        }
+
+        // SAVE STUDENT LOGIN - returns a message for the user when it could not be saved
+        public string? SaveStudentLogin(StudentLoginBO login)
+        {
+            try
+            {
+                manager.CreateParameters(4);
+                manager.AddParameter("@StudentId", login.StudentId);
+                manager.AddParameter("@UserId", login.UserId);
+                manager.AddParameter("@Password", string.IsNullOrWhiteSpace(login.Password)
+                    ? null
+                    : BCrypt.Net.BCrypt.HashPassword(login.Password));
+                manager.AddParameter("@LmodBy", login.LmodBy);
+                manager.OpenConnection();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_SaveStudentLogin"))
+                {
+                    if (!reader.Read()) return "The login was not saved.";
+                    return reader["message"] == DBNull.Value ? null : reader["message"].ToString();
+                }
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
+        }
+
+        // ADD STUDENT FEE - the fees set for the class of a new student
+        public void AddStudentFee(int studentId)
+        {
+            ProcedureHelper.ExecuteCommand(
+                manager,
+                GetType().Name,
+                "dbo.s_AddStudentFee",
+                ("@StudentId", studentId));
+        }
+
+        // GET MY DETAILS - everything the student page shows, null when no student is linked
+        public Dictionary<string, object?>? GetMyDetails(string admissionNumber)
+        {
+            // the order in which the procedure returns them
+            string[] names =
+            {
+                "student", "attendance", "fees", "structures", "payments",
+                "receipts", "discounts", "exams", "results", "notices"
+            };
+
+            try
+            {
+                manager.CreateParameters(1);
+                manager.AddParameter("@AdmissionNumber", admissionNumber);
+                manager.OpenConnection();
+
+                Dictionary<string, object?> details = new Dictionary<string, object?>();
+
+                using (IDataReader reader = manager.ExecuteReader(
+                    CommandType.StoredProcedure,
+                    "dbo.s_GetMyDetails"))
+                {
+                    foreach (string name in names)
+                    {
+                        List<Dictionary<string, object?>> rows = new List<Dictionary<string, object?>>();
+
+                        while (reader.Read())
+                        {
+                            Dictionary<string, object?> row = new Dictionary<string, object?>();
+
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                            }
+
+                            rows.Add(row);
+                        }
+
+                        if (name == "student")
+                        {
+                            if (rows.Count == 0) return null;
+                            details[name] = rows[0];
+                        }
+                        else
+                        {
+                            details[name] = rows;
+                        }
+
+                        reader.NextResult();
+                    }
+                }
+
+                return details;
+            }
+            catch (Exception exception)
+            {
+                throw new ApplicationException(
+                    $"Exception while {this.GetType().Name} - {exception.Message}",
+                    exception);
+            }
+            finally
+            {
+                manager.CloseConnection();
+            }
+        }
     }
 }

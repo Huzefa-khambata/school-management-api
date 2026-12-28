@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD")]
     [ApiController]
     [Route("api/[controller]")]
     public class FeeController : ControllerBase
@@ -65,6 +67,7 @@ namespace HSMS.API.Controllers
 
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddFeePayment")]
         public IActionResult AddFeePayment([FromBody] FeePaymentBO payment)
         {
@@ -115,6 +118,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddFeeStructure")]
         public IActionResult AddFeeStructure([FromBody] FeeStructureBO feeStructure)
         {
@@ -145,6 +149,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateFeeStructure")]
         public IActionResult UpdateFeeStructure([FromBody] FeeStructureBO feeStructure)
         {
@@ -174,6 +179,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteFeeStructure/{feeStructureId:int}")]
         public IActionResult DeleteFeeStructure(int feeStructureId, [FromQuery] int? lmodBy = null)
         {
@@ -202,6 +208,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddFee")]
         public IActionResult AddFee([FromBody] FeeBO fee)
         {
@@ -232,6 +239,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateFee")]
         public IActionResult UpdateFee([FromBody] FeeBO fee)
         {
@@ -261,6 +269,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteFee/{feeId:int}")]
         public IActionResult DeleteFee(int feeId, [FromQuery] int? lmodBy = null)
         {

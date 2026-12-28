@@ -1,9 +1,11 @@
 ﻿using HSMS.API.Repository;
 using HSMS.API.BO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HSMS.API.Controllers
 {
+    [Authorize(Roles = "Admin,HOD,Teacher")]
     [ApiController]
     [Route("api/[controller]")]
     public class TimetableController : ControllerBase
@@ -36,6 +38,7 @@ namespace HSMS.API.Controllers
         // =========================================================
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [Route("AddTimetable")]
         public IActionResult AddTimetable([FromBody] TimetableBO timetable)
         {
@@ -66,6 +69,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpPut]
+        [Authorize(Roles = "Admin")]
         [Route("UpdateTimetable")]
         public IActionResult UpdateTimetable([FromBody] TimetableBO timetable)
         {
@@ -95,6 +99,7 @@ namespace HSMS.API.Controllers
         }
 
         [HttpDelete]
+        [Authorize(Roles = "Admin")]
         [Route("DeleteTimetable/{timetableId:int}")]
         public IActionResult DeleteTimetable(int timetableId, [FromQuery] int? lmodBy = null)
         {

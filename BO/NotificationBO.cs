@@ -20,6 +20,15 @@
         public decimal Amount { get; set; }
         public string? FeeName { get; set; }
         public string? ReceiptNo { get; set; }
+        public DateTime? PaymentDate { get; set; }
+        public string? PaymentMode { get; set; }
+        public string? TransactionNumber { get; set; }
+        public List<ReceiptItemBO>? Items { get; set; }
+    }
+    public class ReceiptItemBO
+    {
+        public string? Name { get; set; }
+        public decimal Amount { get; set; }
     }
     public class ExamNoticeBO
     {

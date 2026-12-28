@@ -65,8 +65,9 @@ namespace HSMS.API.Repository
             }
         }
 
-        // CONFIRM ONLINE PAYMENT - returns the amount recorded, 0 when it was recorded before
-        public int ConfirmOnlinePayment(string orderId, string paymentId, string paymentMode, string items)
+        // CONFIRM ONLINE PAYMENT - returns the amount recorded (0 when it was recorded before)
+        // and the id of each fee payment it became
+        public (int Recorded, List<int> PaymentIds) ConfirmOnlinePayment(string orderId, string paymentId, string paymentMode, string items)
         {
             try
             {
@@ -78,6 +79,7 @@ namespace HSMS.API.Repository
                 manager.OpenConnection();
 
                 int recorded = 0;
+                List<int> paymentIds = new List<int>();
 
                 using (IDataReader reader = manager.ExecuteReader(
                     CommandType.StoredProcedure,
@@ -89,13 +91,15 @@ namespace HSMS.API.Repository
                     {
                         while (reader.Read())
                         {
-                            if (reader.GetName(0) == "recordedamount") recorded = Convert.ToInt32(reader[0]);
+                            string column = reader.GetName(0);
+                            if (column == "recordedamount") recorded = Convert.ToInt32(reader[0]);
+                            if (column.Equals("FeePaymentId", StringComparison.OrdinalIgnoreCase)) paymentIds.Add(Convert.ToInt32(reader[0]));
                         }
                     }
                     while (reader.NextResult());
                 }
 
-                return recorded;
+                return (recorded, paymentIds);
             }
             catch (Exception exception)
             {

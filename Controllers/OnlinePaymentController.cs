@@ -3,7 +3,6 @@ using HSMS.API.Repository;
 using HSMS.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using System.Text.Json;
 
 namespace HSMS.API.Controllers
@@ -17,6 +16,7 @@ namespace HSMS.API.Controllers
         private readonly OnlinePaymentRepository _paymentRepository;
         private readonly StudentRepository _studentRepository;
         private readonly NotificationRepository _notificationRepository;
+        private readonly SchoolRepository _schoolRepository;
         private readonly RazorpayService _razorpay;
         private readonly BrevoEmailService _email;
 
@@ -24,12 +24,14 @@ namespace HSMS.API.Controllers
             OnlinePaymentRepository paymentRepository,
             StudentRepository studentRepository,
             NotificationRepository notificationRepository,
+            SchoolRepository schoolRepository,
             RazorpayService razorpay,
             BrevoEmailService email)
         {
             _paymentRepository = paymentRepository;
             _studentRepository = studentRepository;
             _notificationRepository = notificationRepository;
+            _schoolRepository = schoolRepository;
             _razorpay = razorpay;
             _email = email;
         }
@@ -100,12 +102,13 @@ namespace HSMS.API.Controllers
                     var details = _studentRepository.GetMyDetails(LoginID)!;
                     var parts = GetParts(details, payment.Amount);
 
-                    int saved = _paymentRepository.ConfirmOnlinePayment(
-                        payment.OrderId!, settled.Value.PaymentId, ModeOf(settled.Value.Method),
+                    string mode = ModeOf(settled.Value.Method);
+                    var (saved, paymentIds) = _paymentRepository.ConfirmOnlinePayment(
+                        payment.OrderId!, settled.Value.PaymentId, mode,
                         JsonSerializer.Serialize(parts, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
 
                     recorded += saved;
-                    if (saved > 0) await EmailReceipt(details, saved, parts, settled.Value.PaymentId, LoginID);
+                    if (saved > 0) await EmailReceipt(parts, paymentIds, mode, settled.Value.PaymentId, LoginID);
                 }
                 catch (Exception exception) when (exception is ApplicationException or HttpRequestException or TaskCanceledException)
                 {
@@ -152,27 +155,39 @@ namespace HSMS.API.Controllers
 
         // A failed email never undoes a payment
         private async Task EmailReceipt(
-            Dictionary<string, object?> details, int amount, List<FeePart> parts, string paymentId, string loginID)
+            List<FeePart> parts, List<int> paymentIds, string paymentMode, string paymentId, string loginID)
         {
             try
             {
+                // read again, so the balance on the receipt includes this payment
+                var details = _studentRepository.GetMyDetails(loginID)!;
                 var student = (Dictionary<string, object?>)details["student"]!;
-                string? email = student["parentEmail"]?.ToString();
-                if (string.IsNullOrWhiteSpace(email)) return;
+                string? email = student["parentEmail"]?.ToString()?.Trim();
+                if (string.IsNullOrWhiteSpace(email))
+                {
+                    Console.WriteLine($"Receipt email for {paymentId} was not sent: the student has no email address.");
+                    return;
+                }
 
-                string name = WebUtility.HtmlEncode(student["studentName"]?.ToString() ?? "");
-                string fees = string.Join("", parts.Select(part =>
-                    $"<li>{WebUtility.HtmlEncode(part.FeeHead)}: Rs. {part.Amount:N0}</li>"));
-                string html =
-                    $"<p>Dear Parent,</p>" +
-                    $"<p>We have received your online payment of <b>Rs. {amount:N0}</b> for <b>{name}</b>.</p>" +
-                    $"<ul>{fees}</ul>" +
-                    $"<p>Payment ID: <b>{paymentId}</b><br/>Date: {DateTime.Now:dd MMM yyyy}</p>" +
-                    $"<p>Thank you.</p>";
+                SchoolBO school = _schoolRepository.GetSchool();
+                string html = ReceiptEmail.Build(
+                    school,
+                    student["studentName"]?.ToString(),
+                    student["admissionNumber"]?.ToString(),
+                    string.Join("-", new[] { student["className"], student["sectionName"] }
+                        .Select(part => part?.ToString()).Where(part => !string.IsNullOrWhiteSpace(part))),
+                    paymentIds.Count > 0 ? ReceiptEmail.ReceiptNumber(paymentIds.Min()) : null,
+                    DateTime.Now,
+                    parts.Select(part => (part.FeeHead, (decimal)part.Amount)),
+                    paymentMode,
+                    paymentId,
+                    FeeAllocator.Total(FeeAllocator.GetOpenFees(details, DateTime.Today)));
 
                 var result = await _email.SendAsync(
                     email, student["fatherGuardianName"]?.ToString() ?? "Parent",
-                    $"Fee payment received - {student["studentName"]}", html);
+                    $"Fee receipt for {student["studentName"]} - {ReceiptEmail.SchoolName(school)}", html);
+
+                if (!result.Ok) Console.WriteLine($"Receipt email for {paymentId} was not sent: {result.Error}");
 
                 _notificationRepository.AddNotificationLog(new NotificationBO
                 {

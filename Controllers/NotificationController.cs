@@ -30,7 +30,7 @@ namespace HSMS.API.Controllers
 
         [HttpPost("SendFeeReceiptEmail")]
         [Authorize(Roles = "Admin")]
-        public async Task<JsonResult> SendFeeReceiptEmail([FromBody] SendReceiptBO data)
+        public async Task<JsonResult> SendFeeReceiptEmail([FromBody] SendReceiptBO data, [FromServices] SchoolRepository schoolRepository)
         {
             string LoginID = HttpContext.User.Identity.Name;
 
@@ -53,12 +53,15 @@ namespace HSMS.API.Controllers
             }
 
             string feeName = data.FeeName ?? "school fees";
-            string html =
-                $"<p>Dear Parent,</p>" +
-                $"<p>We have received a payment of <b>Rs. {data.Amount:N2}</b> towards <b>{feeName}</b> " +
-                $"for <b>{student.StudentName}</b>.</p>" +
-                $"<p>Receipt No: <b>{data.ReceiptNo}</b><br/>Date: {DateTime.Now:dd MMM yyyy}</p>" +
-                $"<p>Thank you.</p>";
+            SchoolBO school = schoolRepository.GetSchool();
+            string html = ReceiptEmail.Build(
+                school, student.StudentName, student.AdmissionNumber,
+                string.Join("-", new[] { student.ClassName, student.SectionName }.Where(part => !string.IsNullOrWhiteSpace(part))),
+                data.ReceiptNo, data.PaymentDate ?? DateTime.Today,
+                data.Items?.Count > 0
+                    ? data.Items.Select(item => (item.Name ?? "Fee", item.Amount))
+                    : new[] { (feeName, data.Amount) },
+                data.PaymentMode, data.TransactionNumber);
 
             var result = await _email.SendAsync(
                 student.ParentEmail, student.FatherGuardianName ?? "Parent",

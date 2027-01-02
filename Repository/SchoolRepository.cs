@@ -64,5 +64,22 @@ namespace HSMS.API.Repository
                 manager.CloseConnection();
             }
         }
+
+        // UPDATE SCHOOL
+        public void UpdateSchool(SchoolBO school, string? loginID)
+        {
+            ProcedureHelper.ExecuteCommand(
+                manager, this.GetType().Name, "dbo.s_UpdateSchool",
+                ("@SchoolName", school.SchoolName?.Trim()),
+                ("@AffiliationCode", school.AffiliationCode?.Trim()),
+                ("@ContactEmail", school.ContactEmail?.Trim()),
+                ("@Phone", school.Phone?.Trim()),
+                ("@Address", school.Address?.Trim()),
+                ("@City", school.City?.Trim()),
+                ("@State", school.State?.Trim()),
+                ("@PinCode", school.PinCode?.Trim()),
+                ("@LogoUrl", string.IsNullOrWhiteSpace(school.LogoUrl) ? null : school.LogoUrl),
+                ("@LmodBy", loginID));
+        }
     }
 }

@@ -53,6 +53,7 @@ builder.Services.AddScoped<MarksRepository>();
 builder.Services.AddScoped<ApprovalRepository>();
 builder.Services.AddScoped<OnlinePaymentRepository>();
 builder.Services.AddScoped<SchoolRepository>();
+builder.Services.AddScoped<SchoolSettingRepository>();
 
 builder.Services.AddCors(options =>
 {
@@ -91,6 +92,7 @@ app.UseRouting();
 app.UseCors("ReactPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<HSMS.API.Middleware.SchoolRulesMiddleware>();
 
 app.MapControllers();
 app.Run();

@@ -17,6 +17,7 @@ namespace HSMS.API.Controllers
         private readonly StudentRepository _studentRepository;
         private readonly NotificationRepository _notificationRepository;
         private readonly SchoolRepository _schoolRepository;
+        private readonly SchoolSettingRepository _settingRepository;
         private readonly RazorpayService _razorpay;
         private readonly BrevoEmailService _email;
 
@@ -25,6 +26,7 @@ namespace HSMS.API.Controllers
             StudentRepository studentRepository,
             NotificationRepository notificationRepository,
             SchoolRepository schoolRepository,
+            SchoolSettingRepository settingRepository,
             RazorpayService razorpay,
             BrevoEmailService email)
         {
@@ -32,6 +34,7 @@ namespace HSMS.API.Controllers
             _studentRepository = studentRepository;
             _notificationRepository = notificationRepository;
             _schoolRepository = schoolRepository;
+            _settingRepository = settingRepository;
             _razorpay = razorpay;
             _email = email;
         }
@@ -157,6 +160,8 @@ namespace HSMS.API.Controllers
         private async Task EmailReceipt(
             List<FeePart> parts, List<int> paymentIds, string paymentMode, string paymentId, string loginID)
         {
+            if (!_settingRepository.IsOn("ReceiptEmail")) return;
+
             int? studentId = null;
             string? email = null;
             try

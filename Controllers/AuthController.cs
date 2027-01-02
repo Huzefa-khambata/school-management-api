@@ -1,5 +1,6 @@
 ﻿
 using HSMS.API.BO;
+using HSMS.API.Middleware;
 using HSMS.API.Repository;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -16,13 +17,16 @@ namespace HSMS.API.Controllers
     {
         private readonly AuthRepository _authRepository;
         private readonly IConfiguration _configuration;
+        private readonly SchoolSettingRepository _settingRepository;
 
         public AuthController(
             AuthRepository authRepository,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            SchoolSettingRepository settingRepository)
         {
             _authRepository = authRepository;
             _configuration = configuration;
+            _settingRepository = settingRepository;
         }
 
         // VALIDATE USER LOGIN
@@ -42,6 +46,12 @@ namespace HSMS.API.Controllers
             if (user.IsActive != 1 || user.Status != "Active")
             {
                 return BadRequest(new { message = "User account is inactive" });
+            }
+
+            string? closed = SchoolRulesMiddleware.ClosedMessage(user.RoleName, _settingRepository);
+            if (closed != null)
+            {
+                return BadRequest(new { message = closed });
             }
 
             var LoginID = user.EmployeeId;

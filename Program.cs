@@ -54,6 +54,7 @@ builder.Services.AddScoped<ApprovalRepository>();
 builder.Services.AddScoped<OnlinePaymentRepository>();
 builder.Services.AddScoped<SchoolRepository>();
 builder.Services.AddScoped<SchoolSettingRepository>();
+builder.Services.AddScoped<StudentDocumentRepository>();
 
 builder.Services.AddCors(options =>
 {

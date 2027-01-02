@@ -83,7 +83,7 @@ namespace HSMS.API.Services
 
         private static string Text(string? value) => WebUtility.HtmlEncode(value ?? "");
 
-        private static string Money(decimal amount) =>
+        public static string Money(decimal amount) =>
             "&#8377;" + amount.ToString(amount == decimal.Truncate(amount) ? "N0" : "N2", India);
 
         // 1,25,000 and not 125,000, on any server
